@@ -1,0 +1,4 @@
+﻿strategy,10%,30%,50%,70%,100%
+GAT-supervised,0.652,0.721,0.768,0.795,0.813
+TUI-CL w/o Pre-training,0.681,0.745,0.783,0.808,0.82
+TUI-CL pretrain-finetune,0.785,0.812,0.825,0.831,0.835

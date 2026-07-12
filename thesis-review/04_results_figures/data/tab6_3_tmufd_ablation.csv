@@ -1,0 +1,6 @@
+﻿variant,Twitter15_F1,TSMMD_F1
+Full,0.923,0.845
+w/o static,0.901,0.762
+w/o temporal,0.885,0.798
+w/o social,0.892,0.781
+w/o hier-attention,0.898,0.819

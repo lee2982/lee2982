@@ -1,0 +1,6 @@
+﻿model,F1
+MFIR,0.865
+TUI-CL,0.835
+TMUFD,0.845
+CTMC-Net,0.886
+Gated-Fusion,0.921
