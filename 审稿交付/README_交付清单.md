@@ -60,7 +60,7 @@
 ## 四、复现说明
 - 图：`cd 图表重绘 && python3 plot_results.py`（依赖 matplotlib；中文需 fonts-wqy-zenhei 或改 FONT 为思源黑体/微软雅黑）。
 - 图：`python3 build_pptx.py` 重新生成 PPTX（依赖 python-pptx；用 PowerPoint/WPS 打开编辑）。
-- 稿：修订稿基于原始 DOCX 施加3项确定性修订生成，其余内容与原稿一致。
+- 稿：修订稿基于原始 DOCX 施加 13 项确定性修订（见"§二"汇总）生成，其余内容与原稿一致，数值未改。
 
 ## 五、最终评分与结论
 **模拟外审总分 ≈ 69/100 → 结论：重大修改后送审。** 补齐交付件05甲类1–5后可上移至"修改后送审"。
