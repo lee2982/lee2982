@@ -248,7 +248,31 @@ def fig_7_3():
     ax.grid(axis="y", ls="--", lw=0.5, alpha=0.5)
     finalize(fig, ax, "fig7-3_fusion", "数据来源：表7-6。三路输出来自不同任务单位，共同事件映射/去维度消融/错误集合交叉待复算；\n融合值高于单维仅提示潜在联合收益，不能作为三维互补纠错的充分证据。", legend_top=False, nlines=2)
 
+# ================================================================ 图5-6
+# SOURCE: 表5-5 TUI-CL 消融（TSMMD 列 F1，%），标注相对完整模型下降的个百分点
+def fig_5_5():
+    variants = ["Random Aug.", "w/o Pre-training", "w/o Edge Inference",
+                "w/o Edge Dropping", "w/o Projection Head", "TUI-CL (Full)"]
+    f1 = [80.1, 80.8, 81.2, 81.9, 82.6, 83.5]
+    drop = [-3.4, -2.7, -2.3, -1.6, -0.9, 0.0]
+    colors = [BASE_GRAY]*5 + [MODEL_COLOR["TUI-CL"]]
+    fig, ax = plt.subplots(figsize=(7.6, 4.2))
+    bars = ax.bar(variants, f1, color=colors, edgecolor="white", width=0.62)
+    ax.set_ylim(0, 100); ax.set_ylabel("虚假类 F1值（%）"); ax.set_xlabel("模型变体（TSMMD）")
+    ax.axhline(83.5, ls="--", lw=0.8, color=MODEL_COLOR["TUI-CL"], alpha=0.7)
+    for b, d in zip(bars, drop):
+        ax.annotate(f"{b.get_height():.1f}" + (f"\n({d:+.1f})" if d else ""),
+                    (b.get_x()+b.get_width()/2, b.get_height()),
+                    ha="center", va="bottom", fontsize=8, xytext=(0, 1),
+                    textcoords="offset points")
+    ax.set_xticklabels(variants, rotation=12, ha="right")
+    ax.grid(axis="y", ls="--", lw=0.5, alpha=0.5)
+    finalize(fig, ax, "fig5-6_structure_ablation",
+             "数据来源：表5-5（TSMMD 列 F1）。括号为相对完整模型下降的个百分点；\n"
+             "去预训练与随机增强下降最大，组件贡献仍需等容量对照与重复实验核验。",
+             legend_top=False, nlines=2)
+
 if __name__ == "__main__":
-    fig_4_5(); fig_4_6(); fig_5_4(); fig_5_4_robust()
+    fig_4_5(); fig_4_6(); fig_5_4(); fig_5_4_robust(); fig_5_5()
     fig_6_2(); fig_6_5(); fig_6_6(); fig_7_3()
     print("\n全部图已输出至：", OUT)
