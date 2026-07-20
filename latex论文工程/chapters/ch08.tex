@@ -52,7 +52,7 @@ RQ1---RQ5依照``工程问题---现有证据---可支持判断---适用边界''�
 
 TSMMD主要来自公开平台、权威辟谣材料和脱敏的事件级证据。可追溯性和隐私风险因此较易控制，但半封闭群聊、私域社群、跨境平台与已删除内容中的完整传播链难以观察。结构与候选排序结论更适用于公开证据局部可见的场景，不能扩展为全平台责任判断\upcite{ref153,ref154,ref155}。
 
-三个模型仍依赖标注事件、图文样本、传播关系和匿名化用户统计。面对新平台、新事件或生成式内容，应先进行小样本校准、主动补标和置信度检查，再把输出用于风险提示。若没有人工复核资源，模型不应承担最终判定{[}178,182{]}。
+三个模型仍依赖标注事件、图文样本、传播关系和匿名化用户统计。面对新平台、新事件或生成式内容，应先进行小样本校准、主动补标和置信度检查，再把输出用于风险提示。若没有人工复核资源，模型不应承担最终判定\upcite{ref178,ref182}。
 
 三维框架目前以决策层门控与校准为主，中间表示之间的交互有限。当图像证据弱、传播链大面积断裂且用户历史稀疏时，三类分支可能同时缺少信息，融合也会高置信出错。端到端异构图、检索增强核查和特征级交互值得探索，但需要与简单融合基线比较。
 
@@ -92,7 +92,7 @@ AIGC子集可区分生成文本、生成图像、文本改写、图像风格迁�
 
 （7）把隐私和伦理约束纳入训练与部署。联邦学习、差分隐私和安全多方计算可用于数据不可出域场景，同时需要文化顾问、人工复核、审计日志和申诉纠错机制\upcite{ref78,ref79,ref80,ref81,ref87,ref88,ref89,ref188}。
 
-（8）探索联合任务与跨语言迁移。立场识别可作为真实性判别的辅助信号{[}17-18{]}，结构证据可与立场分布共同建模\upcite{ref56}；XLM-RoBERTa、mBERT和CINO的跨语言迁移路径则应在相同数据、tokenizer审计和少样本设置下比较\upcite{ref100,ref101,ref103}。
+（8）探索联合任务与跨语言迁移。立场识别可作为真实性判别的辅助信号\upcite{ref17,ref18}，结构证据可与立场分布共同建模\upcite{ref56}；XLM-RoBERTa、mBERT和CINO的跨语言迁移路径则应在相同数据、tokenizer审计和少样本设置下比较\upcite{ref100,ref101,ref103}。
 
 西藏区域舆情中的虚假信息长期变化且具有对抗性。本文提供的是阶段性的数据、模型和评价框架。后续改进不应只看指标是否上升，还要检查机制证据、适用边界和人工复核成本。
 
@@ -227,6 +227,7 @@ TSMMD涉及公开平台材料、权威辟谣信息和匿名化用户特征。受
 \bibitem{ref119} THE UNICODE CONSORTIUM. The Unicode Standard, Version 16.0.0: Chapter 13, South and Central Asia-I[EB/OL]. (2024-09-10)[2026-07-14]. \url{https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-13/}
 \bibitem{ref120} W3C. Tibetan Layout Requirements[EB/OL]. (2024-07-30)[2026-07-14]. \url{https://www.w3.org/TR/tlreq/}
 \bibitem{ref121} VASWANI A, SHAZEER N, PARMAR N, et al. Attention Is All You Need[C]//Advances in Neural Information Processing Systems 30. Red Hook, NY, USA: Curran Associates, Inc., 2017: 5998-6008. \url{https://papers.nips.cc/paper/7181-attention-is-all-you-need}
+\bibitem{ref179} RIBEIRO M T, SINGH S, GUESTRIN C. "Why Should I Trust You?": Explaining the Predictions of Any Classifier[C]//Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. New York: ACM, 2016: 1135-1144. DOI: 10.1145/2939672.2939778.
 \bibitem{ref122} JAIN S, WALLACE B C. Attention is not Explanation[C]//Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. Minneapolis, Minnesota: Association for Computational Linguistics, 2019: 3543-3556. DOI: 10.18653/v1/N19-1357.
 \bibitem{ref123} WIEGREFFE S, PINTER Y. Attention is not not Explanation[C]//Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing. Hong Kong, China: Association for Computational Linguistics, 2019: 11-20. DOI: 10.18653/v1/D19-1002.
 \bibitem{ref124} CORTES C, VAPNIK V. Support-Vector Networks[J]. Machine Learning, 1995, 20(3): 273-297. DOI: 10.1007/BF00994018.
@@ -284,11 +285,10 @@ TSMMD涉及公开平台材料、权威辟谣信息和匿名化用户特征。受
 \bibitem{ref176} 周雪妍. 在线社会网络关键用户挖掘方法研究[D]. 哈尔滨: 哈尔滨工程大学, 2016.
 \bibitem{ref177} SHU K, CUI L, WANG S, et al. dEFEND: Explainable Fake News Detection[C]//Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining. Anchorage, AK, USA: ACM, 2019: 395-405. DOI: 10.1145/3292500.3330935.
 \bibitem{ref178} GUO C, PLEISS G, SUN Y, WEINBERGER K Q. On Calibration of Modern Neural Networks[C]//Proceedings of the 34th International Conference on Machine Learning. PMLR, 2017, 70: 1321-1330.
-\bibitem{ref179} RIBEIRO M T, SINGH S, GUESTRIN C. "Why Should I Trust You?": Explaining the Predictions of Any Classifier[C]//Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. New York: ACM, 2016: 1135-1144. DOI: 10.1145/2939672.2939778.
-\bibitem{ref180} WANG S Y, WANG O, ZHANG R, et al. CNN-Generated Images Are Surprisingly Easy to Spot... for Now[C]//Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. Seattle, WA, USA: IEEE/CVF, 2020: 8695-8704. \url{https://openaccess.thecvf.com/content\_CVPR\_2020/html/Wang\_CNN-Generated\_Images\_Are\_Surprisingly\_Easy\_to\_Spot...\_for\_Now\_CVPR\_2020\_paper.html}
 \bibitem{ref181} SILVA A, LUO L, KARUNASEKERA S, et al. Embracing Domain Differences in Fake News: Cross-domain Fake News Detection using Multi-modal Data[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2021, 35(1): 557-565. DOI: 10.1609/aaai.v35i1.16134.
 \bibitem{ref182} OVADIA Y, FERTIG E, REN J, et al. Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift[C]//Advances in Neural Information Processing Systems 32. Red Hook, NY: Curran Associates, Inc., 2019: 13991-14002.
 \bibitem{ref183} GANIN Y, USTINOVA E, AJAKAN H, et al. Domain-Adversarial Training of Neural Networks[J]. Journal of Machine Learning Research, 2016, 17(59): 1-35.
+\bibitem{ref180} WANG S Y, WANG O, ZHANG R, et al. CNN-Generated Images Are Surprisingly Easy to Spot... for Now[C]//Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. Seattle, WA, USA: IEEE/CVF, 2020: 8695-8704. \url{https://openaccess.thecvf.com/content\_CVPR\_2020/html/Wang\_CNN-Generated\_Images\_Are\_Surprisingly\_Easy\_to\_Spot...\_for\_Now\_CVPR\_2020\_paper.html}
 \bibitem{ref184} WESTERLUND M. The Emergence of Deepfake Technology: A Review[J]. Technology Innovation Management Review, 2019, 9(11): 40-53. DOI: 10.22215/timreview/1282.
 \bibitem{ref185} COZZOLINO D, POGGI G, VERDOLIVA L. Recasting Residual-based Local Descriptors as Convolutional Neural Networks: An Application to Image Forgery Detection[C]//Proceedings of the 5th ACM Workshop on Information Hiding and Multimedia Security (IH\&MMSec 2017). Philadelphia, PA, USA: ACM, 2017: 159-164. DOI: 10.1145/3082031.3083247.
 \bibitem{ref186} ALY R, GUO Z, SCHLICHTKRULL M S, et al. FEVEROUS: Fact Extraction and VERification Over Unstructured and Structured Information[C/OL]//Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks. 2021, 1[2026-07-14]. \url{https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/68d30a9594728bc39aa24be94b319d21-Abstract-round1.html}
