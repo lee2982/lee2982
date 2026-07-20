@@ -1,0 +1,477 @@
+\chapter{传播观测不确定性下的结构证据模型TUI-CL}\label{ux7b2cux4e94ux7ae0-ux4f20ux64adux89c2ux6d4bux4e0dux786eux5b9aux6027ux4e0bux7684ux7ed3ux6784ux8bc1ux636eux6a21ux578btui-cl}
+
+第四章从内容侧作出判断，本章转向传播结构。现实采集得到的通常不是完整级联，而是受平台接口、观测窗口和跨平台搬运影响的公开子图。TUI-CL通过边增强和图对比学习研究受控缺边下的结构表示；本章关心的不是``补回真实传播链''，而是在明确扰动条件下减少表示对单一观测图的依赖。
+
+\section{引言}\label{ux5f15ux8a00-1}
+
+\subsection{传播结构分析的重要性与挑战}\label{ux4f20ux64adux7ed3ux6784ux5206ux6790ux7684ux91cdux8981ux6027ux4e0eux6311ux6218}
+
+虚假信息与真实信息的传播拓扑可能不同，GNN因此被用于级联建模\upcite{ref56,ref57,ref58}。问题在于，不少方法默认传播图较完整且边关系可靠；对本文数据而言，这一前提并不稳定\upcite{ref17,ref48}。传播图究竟缺了哪些边、缺失是否随机，会直接影响鲁棒性结论。
+
+跨平台转述、半封闭传播空间以及平台接口限制会使研究者只能观测到真实传播过程的一部分。本文不采集私信、非公开群聊或其他私域内容，因此本章所建传播图仅表示公开证据条件下的可观测子图，不用于估计半封闭渠道的实际传播占比。
+
+结构不完整性（Structural Incompleteness）：受数据可得性与平台开放性限制，可观测传播路径通常只是完整传播过程的有限子集。一条信息可能同时在多个封闭群组中传播，而研究者通常只能获得其中部分公开或可抓取路径，因此会出现大量传播链接缺失。
+
+结构噪声 (Structural Noise)：由于跨平台传播（例如，信息从境外平台流入境内社交网络）和信息在传播过程中的变体（例如，文本被稍作修改后再次传播），本文构建的传播图中可能包含错误的或无意义的连接。
+
+GNN依赖观测邻接关系传递消息，缺边与噪边会改变节点邻域和可达路径{[}52-57{]}。性能是否下降、哪种增强能够缓解，均属于经验问题。本文用受控扰动回答这些问题，并把不相关的纯文本模型文献移出论证链。
+
+\subsection{核心思想与本章贡献}\label{ux6838ux5fc3ux601dux60f3ux4e0eux672cux7ae0ux8d21ux732e}
+
+本研究据此提出TUI-CL。模型对同一观测图构造不同结构视图，再用图对比目标约束表示一致性\upcite{ref170,ref171}。这种做法只能学习对已设计扰动的相对稳定性，不能保证恢复不可见节点或私域传播。
+
+TUI-CL的假设是：若两个视图来自同一事件且扰动未改变其任务语义，编码结果应保持接近。边丢弃用于模拟局部缺失，候选边推断用于考察可能的未观测联系。关键节点删除、时间截断和跨平台断裂需要另行验证。
+
+围绕这一假设，本章完成三项设计。
+
+（1）建立传播观测不确定性下的图对比学习框架，并把``对结构缺失鲁棒''限定为具体扰动协议下可测量的性能退化。
+
+（2）组合边丢弃与候选边推断。前者生成局部缺边视图，后者只利用可观测属性和历史关系提出候选连接；二者都不得读取标签、未来边或测试期信息。
+
+（3）采用预训练---微调流程，在无标签或弱标签传播图上学习表示，再用标注事件完成任务适配。低标注比例下是否获益，以重复抽样曲线和方差为准，不从训练方式本身推断。
+
+\section{问题定义与图构建}\label{ux95eeux9898ux5b9aux4e49ux4e0eux56feux6784ux5efa}
+
+\subsection{信息传播图的形式化定义}\label{ux4fe1ux606fux4f20ux64adux56feux7684ux5f62ux5f0fux5316ux5b9aux4e49}
+
+本文将单条信息的传播过程建模为有向无环的信息传播图\(\mathbf{G} = (\mathbf{V},\mathbf{E},\mathbf{X})\)。其中，V表示参与传播的用户节点集合，E表示节点间转发、评论或引用形成的有向边集合，X表示节点特征矩阵。这一形式化方式与既有谣言扩散、对话线程和社交上下文传播建模工作基本一致\upcite{ref6,ref13,ref47,ref49,ref50,ref51,ref56,ref60}。
+
+节点集合定义为\(\mathbf{V} = \{ v_{1},v_{2},\cdots,v_{n}\}\)，其中每个节点代表一个参与传播的用户或帖子；\(v_{0}\)表示信息的初始发布节点，即传播图中的根节点。
+
+\(\mathbf{E} \subseteq \mathbf{V} \times \mathbf{V}\)为有向边集合；一条边\(e_{ij} = (v_{i},v_{j})\)表示后一节点对前一节点发布内容的转发、评论或引用，边方向与信息传播方向一致。
+
+每个节点均关联一组特征，可包含用户画像、节点发布内容等信息。在本章模型中，分析重点放在传播结构，因此节点特征可以适当简化，或使用内容特征（如第四章 CTMC-Net 的输出）进行初始化；这一处理也与将内容、社交上下文和传播结构联合纳入图建模的研究思路相一致\upcite{ref13,ref56,ref61}。
+
+本章将结构检测形式化为传播图上的二分类任务：模型接收事件传播图，输出该事件属于虚假信息或真实信息的预测类别。由于本章关注结构分析，模型主要依据传播拓扑及其扰动增强视图完成判别。
+
+\subsection{传播观测不确定性建模}\label{ux4f20ux64adux89c2ux6d4bux4e0dux786eux5b9aux6027ux5efaux6a21}
+
+本文将传播观测不确定性区分为边缺失、错误或低可信连接、时间窗口截断和跨平台链路不可见。当前模型中的边丢弃用于构造受控缺边视图，边推断用于生成待筛选的候选连接，对比目标用于约束同一事件不同视图的表示一致性。时间截断、关键节点缺失和跨平台断裂属于独立压力测试条件；在未提供相应实测日志前，不声称现有增强已经覆盖这些不确定性。
+
+实际观测图是真实传播过程在给定平台和时间窗内的带噪子图。令观测边集满足，则。该设定表示部分传播联系不可见、部分连接可能错误且结构随时间变化\upcite{ref17,ref18,ref64,ref65,ref66,ref69,ref70,ref71}。\(\mathbf{G}_{obs}\overset{˜}{\mathbf{E}} = (\mathbf{E}^{\ast} \smallsetminus \mathbf{E}_{miss}) \cup \mathbf{E}_{noise}\mathbf{G}_{obs} = (\mathbf{V},\overset{˜}{\mathbf{E}},\mathbf{X})\)
+
+其中，缺失边集合表示未被观测到的真实传播联系，噪声边集合表示被错误观测到的联系。TUI-CL的目标是学习对两类结构扰动均相对稳定的图编码器。
+
+\section{TUI-CL 模型框架}\label{tui-cl-ux6a21ux578bux6846ux67b6}
+
+TUI-CL 是一个基于图对比学习的自监督表示学习框架。其总体框架如图 5-1 所示，由随机图增强模块、GNN 图编码器和对比损失函数三个核心组件构成。
+
+模型对输入传播图独立采样两次增强，得到两个视图。共享GNN编码器将视图映射为向量，对比损失拉近同一事件视图并区分其他事件，以学习对给定结构扰动相对稳定的表示。
+
+在自监督预训练阶段，对于每一个输入的传播图，模型执行以下步骤：
+
+随机图增强：对输入的图进行两次独立的随机图增强操作，生成两个相关的、但结构略有不同的视图（views），即和。这两个视图共同构成一个正样本对。
+
+图编码：使用共享GNN图编码器分别对同一传播图的两种增强视图进行编码，得到两组图级表示。
+
+对比学习：在表示空间中拉近同一传播图的两种增强表示，同时将其与同一小批次内其他传播图的表示推远，并通过NT-Xent损失实现结构一致性约束。
+
+通过上述过程，共享图编码器受对比目标约束，学习对增强扰动不敏感的传播表示，并尽量保留传播图中较稳定的拓扑模式与扩散特征。
+
+\includegraphics[width=6.04653in,height=3.40117in,max width=\linewidth]{figures/media/image37.png}
+
+图 5-1 TUI-CL 模型框架图
+
+图5-1展示TUI-CL的整体框架，包括传播图构建、边丢弃/边推断增强、GNN编码、投影头、对比损失和下游分类。该图要解决的问题是：当真实传播链存在缺边、噪边和观测不完整时，如何通过同一传播图的扰动视图学习更稳定的结构表示。
+
+\subsection{图增强策略：模拟不确定性}\label{ux56feux589eux5f3aux7b56ux7565ux6a21ux62dfux4e0dux786eux5b9aux6027}
+
+TUI-CL通过边丢弃和边推断构造同一传播图的增强视图。依据当前正文可核验的实现，边丢弃按预设比例随机移除观测边；边推断仅利用当前观测窗口内的节点表示或结构相似度生成候选连接。涉及时间位置、节点中心性或观测可信度的非随机采样，只有在训练代码、参数记录和对应实测表均可核验时才写入正式方法。所有增强均不得使用测试标签、未来传播边或测试集调参结果。
+
+在对比预训练阶段，同一事件的两种增强视图进入共享图编码器，经读出层和投影头形成图级表示；同一事件视图构成正样本，批次内其他事件视图构成负样本。完成预训练后，编码器进入有监督微调。依据现有随机缺边实验，该过程只能支持模型对受控局部缺边的表示稳定性；对噪边、时间截断和跨平台断裂的结论须由相应独立实验提供。
+
+本章将随机缺边作为已报告的基础鲁棒性条件；按中心性删除、早期节点删除、时间窗口截断、噪边注入和跨平台链路缺失用于界定更接近现实观测偏差的补充压力测试。未提供原始日志和结果表的压力测试只保留为扩展协议，不进入本章实测结论。无论何种条件，模型性能保持只解释为可观测子图上的表示退化较缓，不解释为恢复不可见事实。
+
+随机边移除近似数据采集不全或API限制造成的局部缺失；真实缺失还可能集中于高中心节点、早期删帖账号或跨平台链路。为区分两类机制，本文只用随机缺边曲线讨论当前鲁棒性趋势，高中心节点删除、早期节点删除、时间截断、跨平台缺失和噪边注入需单独实测。边推断和时间扰动均不得使用标签、未来交互或测试集信息。
+
+与通用图对比学习方法相比，TUI-CL的可核验差异应由实际增强分布和对照实验界定。GRACE类方法采用随机边丢弃与特征掩码构造对比视图\upcite{ref65}，SimGRACE以参数扰动替代数据增强\upcite{ref172}，传播视角综述则将传播证据的可观测性列为需要持续研究的问题\upcite{ref173}。若当前实现仅包含随机边丢弃与基于观测信息的候选边推断，则本文贡献应限定为将两类增强用于传播图自监督预训练，并通过受控缺边实验评价表示稳定性；只有在非随机增强代码及相应对照、消融和压力测试完成后，才可进一步表述为对真实传播缺失机制的显式参数化。RAGCL等相关传播图方法\upcite{ref98}及图对比强基线应在同一数据划分下报告。
+
+为降低边推断泄漏风险，候选边构造应限定在当前可观测时间窗和同一训练划分内部，阈值仅由验证集确定，测试集不得参与边推断阈值选择。评价日志应保留使用的特征列、时间截断点、候选边数量和被过滤边数量，使``无标签、无未来信息、无测试集调参''能够被复核。
+
+\includegraphics[width=5.98403in,height=3.36602in,max width=\linewidth]{figures/media/image38.png}
+
+图 5-2 图增强策略示意图
+
+图5-2说明边丢弃和边推断等图增强策略如何模拟现实传播链缺失、噪声和跨平台迁移。通过构造不同扰动视图，模型能够学习对结构不完整更稳定的传播表示。
+
+左侧为原始传播图，右上展示了边丢弃操作，随机移除部分边以模拟信息链接的丢失。右下展示了边推断操作，根据节点相似度添加潜在的边，以补全未被观测到的传播路径。
+
+\subsubsection{边丢弃（Edge Dropping）}\label{ux8fb9ux4e22ux5f03edge-dropping}
+
+该策略用于模拟传播链接的不完整性。对输入传播图，本文按照预设边丢弃率从原始边集中随机移除部分边，生成更稀疏的增强视图，以刻画观测受限造成的传播路径缺失。
+
+\subsubsection{边推断（Edge Inference）}\label{ux8fb9ux63a8ux65adedge-inference}
+
+该策略用于刻画潜在但未被观测到的传播联系，以缓解结构不完整与噪声问题。本文认为，当两个节点在结构上足够接近，例如具有较多共同邻居或共享相同上游来源时，即使二者之间未直接观测到边，也可能存在潜在传播关联。据此，本文采用基于节点相似度的方式推断并补充候选边。
+
+实现时，轻量图编码器先为节点生成初始表示，再计算未连接节点对的余弦相似度。每个节点只从相似度较高且当前无直接连接的节点中选择候选，并按边推断率加入连接。该过程尝试补偿可能存在但未观测到的联系。
+
+在每次生成图视图时，本文联合使用上述两种策略，即先进行边推断，再执行边丢弃。通过调节边推断率与边丢弃率，可构造不同不确定性水平下的图视图，使模型在训练阶段适应多种不完整传播结构。
+
+为避免把传播观测偏差统一简化为随机扰动，本文在评价层面区分普通随机缺边、关键节点或早期节点缺失、噪边注入、时间截断和跨平台链路不可见。当前方法与实测仅覆盖到何种条件，须与训练代码和结果表保持一致；未实测条件在表5-1中标为补充协议，不计入已完成鲁棒性结论。
+
+表 5-1 传播观测不确定性来源、图增强方式与解释边界
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1625}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2358}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1886}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2170}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1961}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{不确定性来源}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{现实表现}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{增强/验证方式}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{防泄漏约束}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{结论边界}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+观测缺失 & 接口限制、删帖、采集不完整 & 随机边删除、早期窗口删除 & 仅使用当前可见边，不使用未来交互 & 说明鲁棒性，不等于恢复真实链路 \\
+结构噪声 & 误连边、转述关系误判 & 噪边注入、低置信边过滤 & 边推断阈值由验证集确定 & 评估抗噪能力，不作事实补全 \\
+时间异步 & 时间戳缺失、跨平台转载延迟 & 时间窗口截断、时间扰动 & 不使用测试集时间信息调参 & 解释早期预警能力有限性 \\
+跨平台断裂 & 公开平台与半封闭渠道之间链路不可见 & 留一平台测试、source-invisible比例 & 不采集非公开私域身份和完整聊天记录 & 候选排序仅在源头可见事件中解释 \\
+\end{longtable}
+
+该划分使TUI-CL的鲁棒性结论更精确：模型可以降低传播图不完整带来的表示退化，但不能凭空恢复不可观测节点和非公开传播路径。因此，第五章和第七章均将高缺边条件下的性能保持解释为``结构表示鲁棒性增强''，而不是``真实源头复原能力增强''。
+
+\subsection{GNN 图编码器}\label{gnn-ux56feux7f16ux7801ux5668}
+
+本文采用标准图神经网络作为编码器。对于第 l 层，节点 \emph{v\textsubscript{i}} 的表示更新如下：
+
+\(h_{i}^{(l + 1)} = \sigma\left( \sum_{j \in \mathcal{N}(i)}^{}\frac{1}{\sqrt{d_{i}d_{j}}}W^{(l)}h_{j}^{(l)} \right)\) （5-1）
+
+其中，N(i) 表示节点 \emph{v\textsubscript{i}} 的邻居集合，\emph{d\textsubscript{i}} 与 \emph{d\textsubscript{j}} 为相应节点度，\emph{W\textsuperscript{(l)}} 为第 l 层可学习权重矩阵，σ 为非线性激活函数。
+
+经过若干层消息传递后，可得到图中所有节点的最终表示。为获得图级表示，本文采用读出（Readout）函数对节点表示进行聚合，例如使用平均池化：
+
+\(z_{G} = READOUT\left( \{ h_{i}^{(L)} \mid v_{i} \in V\} \right) = \frac{1}{|V|}\sum_{v_{i} \in V}^{}h_{i}^{(L)}\) （5-2）
+
+最终的图级表示被送入非线性投影头；本文采用两层多层感知机获得用于计算对比损失的表示。
+
+\subsection{对比损失函数}\label{ux5bf9ux6bd4ux635fux5931ux51fdux6570}
+
+本文采用广泛使用的 NT-Xent（Normalized Temperature-scaled Cross Entropy）损失函数\upcite{ref171}。对于一个正样本对，其损失函数定义为：
+
+\(l_{i} = - log\frac{\exp\left( sim\left( z_{i},z_{i}^{+} \right)/\tau \right)}{\sum_{k \neq i}^{}{\exp\left( sim\left( z_{i},z_{k} \right)/\tau \right)}}\) （5-3）
+
+式（5-3）采用余弦相似度：同一传播图经两种增强策略得到的表示构成正样本对，批次内其他传播图或其他事件视图形成负样本，τ为温度超参数。该损失促使同一传播图的两种增强视图在表示空间中相互接近，并与批次内其他图表示保持区分。
+
+与不完整传播图上的自监督学习目标对应，同一事件经两次增强得到的视图构成正样本对，批次内其他事件的视图构成候选负样本。预训练阶段不使用真假标签选择负样本；若另设监督对比学习变体，应单独定义其标签使用范围并与自监督主模型区分。
+
+\section{两阶段训练策略}\label{ux4e24ux9636ux6bb5ux8badux7ec3ux7b56ux7565}
+
+为了最大限度地利用数据，并将在自监督任务中学到的知识有效迁移到下游任务，本文采用了预训练---微调（Pre-training--Fine-tuning）的两阶段策略，如图 5-3 所示。
+
+\includegraphics[width=6.04653in,height=3.40117in,max width=\linewidth]{figures/media/image39.png}
+
+图 5-3 两阶段训练流程图
+
+图5-3给出TUI-CL的两阶段训练：在无标签或弱标签传播图上进行对比预训练，再用标注样本微调。该流程利用相对易得的未标注传播数据，但低标注条件下的收益仍以重复抽样实验为准。
+
+阶段一，模型在大量无标签数据上进行自监督预训练，学习通用的图表示。阶段二，预训练好的编码器参数被迁移，并在少量有标签数据上进行监督微调，以适配最终的分类任务。
+
+\subsection{预训练阶段}\label{ux9884ux8badux7ec3ux9636ux6bb5}
+
+在预训练阶段，本文利用全部可用传播图数据（无论是否带标签）训练模型，目标是最小化式（5-3）定义的对比损失。通过这一过程，GNN 编码器被训练为能够提取对结构扰动具有鲁棒性的传播模式表示。该阶段不使用真假标签信息，属于典型的自监督学习过程。
+
+\subsection{微调阶段}\label{ux5faeux8c03ux9636ux6bb5}
+
+完成预训练后，使用预训练参数初始化图编码器，并在标注训练集上优化下游分类目标。编码器是全部微调、分层冻结还是仅训练分类头，必须与实际代码和超参数日志一致，并在实验设置中明确报告；本文不在缺少实现依据时预设冻结策略。
+
+这种两阶段策略的优势在于将表示学习与分类任务相对解耦：在数据稀缺条件下，可先利用海量无标签数据完成表示预学习，再使用少量标注样本进行分类器微调，进而提高数据利用效率并减轻标注成本约束。
+
+\section{训练与推理算法}\label{ux8badux7ec3ux4e0eux63a8ux7406ux7b97ux6cd5}
+
+为更清晰地说明模型核心流程，本文给出预训练阶段及图增强函数的伪代码。
+
+算法 5-1 TUI-CL 预训练算法
+
+算法5-1描述TUI-CL的预训练过程，即通过构造传播图的不同扰动视图、编码图表示并计算对比损失来学习稳定结构表示。该算法对应传播观测不确定性建模的核心实现。
+
+输入：无标签传播图集合、批次大小与学习率；输出：预训练GNN编码器。
+
+1. 初始化GNN编码器与投影头。
+
+2. 对每个训练轮次执行以下步骤。
+
+3. 对每个小批次执行以下步骤。
+
+4. 对批次中的每个传播图执行以下步骤。
+
+5. 生成两个独立增强视图，并通过共享GNN编码器和投影头获得两组表示。
+
+6. 结束图级循环。
+
+7. 按式（5-3）计算对比损失。
+
+8. 使用Adam等优化器更新编码器与投影头参数。
+
+9. 结束小批次循环。
+
+10. 结束训练轮次循环。
+
+11. 返回预训练GNN编码器。
+
+算法 5-2 图增强函数 Augment(G)
+
+算法5-2描述图增强函数 Augment(G) 的具体操作，包括边推断和边丢弃两个步骤。该算法用于模拟传播链缺失、潜在关联和观测噪声，进而训练模型获得更稳健的传播结构表示。
+
+输入：传播图、边丢弃率、边推断率和候选邻居数；输出：增强传播图。
+
+1. 使用轻量级图编码器或结构相似度函数为每个节点生成初始表示。
+
+2. 对所有未连接节点对计算余弦相似度。
+
+3. 对每个节点选择相似度最高的若干非邻居节点作为候选集合。
+
+4. 对每条候选边，按边推断率将其加入新增边集，以模拟未观测到的潜在传播联系。
+
+5. 对原始边集中的每条边，按边丢弃率将其移除，得到保留边集，以模拟公开传播链中的缺边。
+
+6. 合并保留边集与新增边集，并返回增强传播图。
+
+该伪代码完善了变量、输入输出和边集更新过程，使 TUI-CL 的不确定性增强机制可被复现和审查。
+
+\section{实验与分析}\label{ux5b9eux9a8cux4e0eux5206ux6790}
+
+为验证 TUI-CL 模型在传播结构分析任务中的有效性与稳健性，本节在统一实验协议下开展总体性能比较、消融实验、结构不完整条件下的鲁棒性测试以及参数敏感性分析。
+
+\subsection{数据集}\label{ux6570ux636eux96c6-1}
+
+为保证不同数据集之间的实验对比具有统一口径，表 5-2给出了四个公开或自建数据集的基本统计信息。
+
+表 5-2 数据集统计信息
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1782}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1019}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1353}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1353}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.0759}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1019}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1358}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 14\tabcolsep) * \real{0.1358}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{数据集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{事件数}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{用户数}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{帖子数}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{谣言}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{非谣言}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{平均深度}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{平均宽度}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Twitter15 \upcite{ref60} & 1,490 & 276,663 & 331,612 & 374 & 1,116 & 3.8 & 15.2 \\
+Twitter16 \upcite{ref60} & 818 & 173,487 & 204,820 & 205 & 613 & 3.5 & 12.8 \\
+Weibo\upcite{ref51} & 4,664 & 2,746,818 & 3,805,656 & 2,313 & 2,351 & 2.1 & 28.5 \\
+TSMMD & 5,832（帖子条数口径；事件数以划分索引复算为准，见表 3-7） & 97,130 & 5,832 & 2,117 & 3,715 & 4.1 & 24.3 \\
+\end{longtable}
+
+表 5-2统计Twitter15、Twitter16、Weibo和TSMMD等传播结构数据集的事件数、用户数、帖子数和传播深宽等信息。该表说明TUI-CL不仅在公开数据集上比较，也在本文构建的区域舆情数据集上验证。
+
+Twitter15、Twitter16和Weibo在本文中仅作为公开外部参照数据集，用于观察结构模型在通用传播场景中的相对表现；它们不能直接支撑低资源藏汉区域舆情结论。若公开英文数据集上的指标高于TSMMD，可能来自语言资源更充足、传播链更完整、源头可见率更高和标注噪声更低等因素。因此，全文主线结论以TSMMD为准，公开数据集结果只作为外部对照和方法稳定性参考。
+
+\subsection{基线模型}\label{ux57faux7ebfux6a21ux578b}
+
+本文选取以下几类具有代表性的模型作为对比基线：
+
+传统机器学习方法: DTC, SVM-RBF。基于序列的深度学习方法：RvNN \upcite{ref60}，PPC-RNN \upcite{ref58}。
+
+基于GNN的监督学习方法：Bi-GCN\upcite{ref56}与EBGCN\upcite{ref174}。
+
+基于图对比学习的方法：DGI、GRACE、BGRL\upcite{ref64,ref65,ref66}与BiMGCL\upcite{ref175}。
+
+表 5-3 超参数设置
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2998}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1346}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.5655}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{参数}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{值}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{描述}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+学习率 & 0.001 & 优化器的学习率 \\
+批次大小 & 128 & 每个批次的样本数量 \\
+预训练轮数 & 100 & 预训练阶段的迭代次数 \\
+微调轮数 & 50 & 微调阶段的迭代次数 \\
+GNN 层数 & 2 & GNN 编码器的层数 \\
+隐藏层维度 & 128 & GNN 隐藏层的维度 \\
+温度系数 \(\tau\) & 0.5 & NT-Xent损失函数的温度系数 \\
+边丢弃率 \(p_{d}\) & 0.2 & 随机丢弃边的概率 \\
+边推断率 \(p_{a}\) & 0.1 & 随机添加边的概率 \\
+推断邻居数 \(k\) & 10 & 边推断时考虑的最近邻居数量 \\
+\end{longtable}
+
+表 5-3列出TUI-CL实验的关键超参数，如学习率、批大小、预训练轮数、微调轮数、GNN层数、温度系数和边扰动比例。该表保证结构模型训练设置清晰可复现。
+
+本节从训练设置、参数配置与优化策略三个方面说明实验实现细节，其中主要超参数配置见表 5-3。实验基于PyTorch和PyG实现，所有实验均在NVIDIA RTX 3090 GPU环境下完成。
+
+\subsection{实验结果与分析}\label{ux5b9eux9a8cux7ed3ux679cux4e0eux5206ux6790-1}
+
+\subsubsection{总体性能比较}\label{ux603bux4f53ux6027ux80fdux6bd4ux8f83}
+
+表5-4汇总各模型在所列数据集上的Accuracy和F1点估计。现有结果可用于比较当前实现与所列基线的总体表现，但不能由总体表单独判断增益来自边丢弃、边推断还是对比预训练，也不能据此推出对非随机缺失、噪边或跨平台断裂的鲁棒性。组件作用以消融实验为线索，真实观测偏差适应性须由对应压力测试和重复实验验证。
+
+表 5-4 各模型在不同数据集上的性能对比（Acc/F1）
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2562}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1859}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1859}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1859}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1859}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{模型}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Twitter15}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Twitter16}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Weibo}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TSMMD}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+DTC & 45.4\% / 41.5\% & 47.3\% / 43.2\% & 61.2\% / 59.8\% & 68.2\% / 66.5\% \\
+SVM-RBF & 56.5\% / 52.3\% & 57.4\% / 53.8\% & 67.8\% / 65.4\% & 70.4\% / 68.7\% \\
+RvNN \upcite{ref60} & 72.3\% / 69.8\% & 73.7\% / 71.2\% & 81.2\% / 79.8\% & 76.8\% / 74.9\% \\
+PPC-RNN\upcite{ref58} & 84.2\% / 82.1\% & 86.3\% / 84.2\% & 87.6\% / 86.2\% & 79.6\% / 77.8\% \\
+Bi-GCN\upcite{ref56} & 88.6\% / 87.2\% & 89.7\% / 88.3\% & 91.2\% / 90.1\% & 81.2\% / 79.5\% \\
+PGNN\upcite{ref57} & 89.3\% / 88.1\% & 90.3\% / 89.1\% & 91.8\% / 90.8\% & 82.0\% / 80.1\% \\
+BiMGCL & 91.2\% / 90.3\% & 92.1\% / 91.2\% & 93.2\% / 92.4\% & 83.1\% / 81.7\% \\
+TUI-CL (本文模型) & 92.8\% / 92.1\% & 93.6\% / 92.9\% & 94.5\% / 93.8\% & 85.1\% / 83.5\% \\
+\end{longtable}
+
+表 5-4比较不同结构模型在多个数据集上的Acc/F1表现。TUI-CL在TSMMD和公开数据集上均保持较好结果，说明传播观测不确定性对比学习具有一定跨数据集适用性；但当目标平台传播链极度稀疏或关键路径不可见时，结构模型仍会受到证据上限约束。
+
+表 5-5 TUI-CL 模型消融实验结果（Acc/F1）
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3440}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2187}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2187}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2187}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{变体}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Twitter15}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Twitter16}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TSMMD}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+TUI-CL (Full) & 92.8\% / 92.1\% & 93.6\% / 92.9\% & 85.1\% / 83.5\% \\
+w/o Edge Dropping & 91.2\% / 90.3\% & 92.1\% / 91.2\% & 83.2\% / 81.9\% \\
+w/o Edge Inference & 90.5\% / 89.6\% & 91.5\% / 90.6\% & 82.7\% / 81.2\% \\
+w/o Pre-training & 87.6\% / 86.2\% & 88.9\% / 87.5\% & 82.0\% / 80.8\% \\
+w/o Projection Head & 91.8\% / 90.8\% & 92.6\% / 91.8\% & 84.0\% / 82.6\% \\
+Random Augmentation & 88.9\% / 87.8\% & 89.8\% / 88.6\% & 81.6\% / 80.1\% \\
+\end{longtable}
+
+表 5-5展示TUI-CL消融实验结果，用于评估边丢弃、边推断、预训练和投影头等组件的贡献。结果表明，图增强和对比预训练是提升结构表示鲁棒性的关键来源。
+
+\subsubsection{消融实验}\label{ux6d88ux878dux5b9eux9a8c}
+
+表5-5记录了移除边丢弃、边推断或预训练模块后的点估计变化。各变体均有不同程度下降，其中去除预训练的下降较大。一个可能的解释是，无标签传播图预训练在低标注条件下提供了更合适的初始化；但参数规模、优化过程和随机抽样也可能影响结果。因而，这里只报告方向和幅度，组件贡献仍需等容量对照与重复实验确认。
+
+\subsubsection{鲁棒性分析}\label{ux9c81ux68d2ux6027ux5206ux6790}
+
+为区分理想化随机缺边与更接近真实观测偏差的非随机缺失，本节将两类条件分别列示。当前可核验实测为随机缺边曲线；关键节点删除、早期节点删除、时间截断、噪边注入和跨平台断裂若无完整日志，只作为补充实验设计列入表5-6，不在结果段使用完成时表述。
+
+表 5-6 TUI-CL 非随机传播缺失与噪声鲁棒性实验设计
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1692}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3662}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2931}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1715}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{扰动类型}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{具体设置}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{防泄漏约束}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{报告指标}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+随机缺边 & 按10\%/30\%/50\%/70\%随机删除传播边。 & 仅在训练图增强或测试扰动中使用可观测边。 & F1、性能衰减率、mean±std。 \\
+早期节点删除 & 删除最早10\%/20\%参与节点，模拟原始证据缺失。 & 不得用被删除节点的标签、文本或未来交互补边。 & 早期窗口F1、关键节点稳定性。 \\
+高中心性节点删除 & 按度中心性/介数中心性删除Top-k节点，模拟关键账号不可见。 & 中心性只基于当前可观测子图计算。 & F1、Recall、候选路径变化。 \\
+时间窗口截断 & 仅保留前20\%/40\%/60\%传播时间窗口。 & 边推断只能使用截断时刻以前信息。 & 早期检测F1、校准误差。 \\
+跨平台链路缺失 & 删除跨平台对应边或平台间转述边。 & 平台域标签可用，真实性标签与测试平台未来边不可用。 & 跨平台F1、性能衰减率。 \\
+噪边注入 & 按比例加入随机用户边、同话题非同事件边和时间不一致边。 & 噪边构造不使用真假标签。 & F1、AUC、误判类型统计。 \\
+\end{longtable}
+
+边推断模块只允许使用观测到的节点属性、历史交互、时间顺序和平台元数据，不得使用真实性标签、测试集标签、未来传播边或人工核查结论。该约束应写入实验脚本和复现说明，防止结构补全阶段发生隐性数据泄漏。
+
+随机缺边比例增加时，各模型的F1均下降，TUI-CL的点估计下降相对较缓。该现象与模型目标一致，说明其对局部随机链路缺失可能更为容忍。不过，如果缺失集中在早期或高中心节点，或整段跨平台路径不可见，随机删边结论并不能直接外推。
+
+\includegraphics[width=6.25in,height=3.2096in,max width=\linewidth]{figures/media/image40.png}
+
+图 5-4 结构不完整性下的鲁棒性测试
+
+图5-4展示不同传播边缺失比例下各结构模型F1值的变化趋势，横轴标注0\%、10\%、30\%、50\%、70\%等缺边比例，纵轴为F1且采用不夸大差异的坐标范围。结果与表7-5及正文关于50\%/70\%缺边条件的数值保持一致，并按照随机重复口径解释均值与波动。
+
+\subsubsection{低标注条件下的预训练---微调效果}\label{ux4f4eux6807ux6ce8ux6761ux4ef6ux4e0bux7684ux9884ux8badux7ec3ux5faeux8c03ux6548ux679c}
+
+不同标注比例下的性能曲线见图5-5。现有点估计显示，预训练---微调策略在各标注比例下均高于直接监督训练和未预训练变体，且低标注比例下的差值更大。由于各比例的重复抽样日志和方差未提供，本节只描述受控比例实验的数值趋势，不据此外推真实跨事件或跨平台泛化。
+
+\includegraphics[width=6.25in,height=3.2096in,max width=\linewidth]{figures/media/image41.png}
+
+图 5-5 不同标注比例下各训练策略的性能对比
+
+图5-5依据统一数据划分下的现有点估计绘制不同标注比例的F1变化；由于各比例重复抽样方差未提供，图中不绘制误差带，也不作统计显著性判断。
+
+图5-5比较10\%、30\%、50\%、70\%和100\%标注比例下的三种训练策略；纵轴固定为0---1，避免通过局部坐标放大差异。
+
+\section{本章小结}\label{ux672cux7ae0ux5c0fux7ed3-4}
+
+本章用TUI-CL研究传播观测不完整条件下的结构表示。当前可核验的证据包括受控随机缺边曲线和不同标注比例下的点估计；这些结果覆盖局部随机扰动，不覆盖时间截断、关键节点删除或真实跨平台断裂。
+
+在统一实验协议下，TUI-CL随随机缺边增加的性能退化相对较缓，边丢弃、边推断和预训练消融也与完整模型存在差异。由于重复实验和非随机压力测试未纳入本稿，本研究认为，更合适的表述是``对受控随机缺边显示出一定容忍性''，而非对所有传播观测不确定性均具备稳定鲁棒性。
+
+TUI-CL不假设能够恢复完整传播链，只在公开可见子图及给定扰动下学习结构表示。这个边界也决定了后续用户候选排序只能利用当时可见的节点与路径；跨平台外测和人工案例仍是解释结构结论所需的补充证据。
+

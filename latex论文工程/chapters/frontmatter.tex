@@ -1,0 +1,372 @@
+\includegraphics[width=6.56528in,height=4.16944in,max width=\linewidth]{figures/media/image1.jpeg}学校代码： \underline{10286}
+
+分类号：
+
+密 级：
+
+UDC：
+
+学 号：198992
+
+面向西藏区域舆情的社交网络虚假信息检测与溯源技术研究
+
+研究生姓名：李鹏
+
+导师姓名：
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.4820}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.5180}}@{}}
+\toprule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+申请学位类别 \textbf{\underline{工程博士}} & 学位授予单位 \textbf{\underline{东 南 大 学}} \\
+\end{longtable}
+
+\textbf{博士毕业论文}
+
+面向西藏区域舆情的社交网络虚假信息检测与溯源技术研究
+
+\textbf{专业名称}：\textbf{\underline{电子与信息领域}}
+
+\textbf{研究生姓名：李鹏}
+
+\textbf{导 师 姓 名：}
+
+\textbf{Research on Social Network False Information Detection and Suspicious Source Candidate Ranking for Xizang Regional Public Opinion}
+
+A Dissertation Submitted to
+
+Southeast University
+
+BY
+
+Li Peng
+
+Supervised by
+
+Name of Supervisor and Title: {[}Supervisor name and title to be filled{]}
+
+东 南 大 学 毕 业 论 文 独 创 性 声 明
+
+本人声明所呈交的毕业论文是我个人在导师指导下进行的研究工作及取得的研究成果。尽我所知，除了文中特别加以标注和致谢的地方外，论文中不包含其他人已经发表或撰写过的研究成果，也不包含为获得东南大学或其它教育机构的学位或证书而使用过的材料。与我一同工作的同志对本研究所做的任何贡献均已在论文中作了明确的说明并表征了谢意。
+
+研究生签名： 日 期：
+
+东 南 大 学 毕 业 论 文 使 用 授 权 声 明
+
+东南大学、中国科学技术信息研究所、国家图书馆有权保留本人所送交毕业论文的复印件和电子文档，可以采用影印、缩印或其他复制手段保存论文。本人电子文档的内容和纸质论文的内容相一致。除在保密期内的保密论文外，允许论文被查阅和借阅，可以公布（包括刊登）论文的全部或部分内容。论文的公布（包括刊登）授权东南大学研究生院办理。
+
+研究生签名： 导师签名： 日 期
+
+面向西藏区域舆情的社交网络虚假信息检测与溯源技术研究
+
+摘 要
+
+在整理西藏区域舆情样本时，一个反复出现的现象是：只看文本往往不足以判断信息真伪。藏语或藏汉混合表达中的局部形态、被挪用的图像、残缺的转发链以及匿名化账号行为，可能同时影响判断。基于这一观察，本文不把任务限定为文本二分类，而将其界定为``风险检测---证据解释---源头候选排序''的可复核分析问题。现有方法在高资源语种和传播链较完整的数据上已有较多积累；移到藏语、地方性图文语境和跨平台传播场景后，语义保真、图文错配解释、结构缺失以及源头结论的责任边界仍需单独处理。
+
+TSMMD从8,350条候选图文帖子中保留5,832条，其中虚假信息2,117条、真实信息3,715条，涉及97,130名匿名化用户；训练集、验证集和测试集分别含4,082、875和875条样本。以上数字是随稿材料能够核验的帖子级、用户级和样本划分统计。原始索引未提供事件总数、有效传播级联数、源头可见事件数与候选集合规模，本文因而不报告这些口径，也不以帖子数替代事件数。TSMMD结论限定在当前内部评测协议，不外推为跨平台稳定性或公开复现能力。
+
+方法上，CTMC-Net、TUI-CL和TMUFD分别组织内容、传播结构与用户行为证据。CTMC-Net面向藏语及藏汉混合表达保留局部线索，并以跨模态胶囊路由表示图文支持或冲突关系；TUI-CL考察受控随机缺边和低标注条件下的结构表示；TMUFD利用静态画像、动态行为和社交结构生成可疑传播者得分与Top-K候选顺序。本机制致力于为审核人员提供线索优先级和辅助决策支持，所有候选均须结合事实核查、外部证据与人工复核解释。
+
+当前主表记录CTMC-Net的虚假类F1点估计为0.886，比MFIR的0.865高2.1个百分点；TUI-CL在70\%受控随机缺边条件下的F1点估计为0.702；TMUFD的Acc@5点估计为0.803；三维融合F1点估计为0.921。由于随稿材料不含五次独立运行序列和样本级配对预测，本文不报告Mean、Std、95\%置信区间、p值或显著性星号。表4-5的四项指标也不能与317/558的测试集类别数构成整数混淆矩阵，故删除反推图，只保留点估计及其适用边界。
+
+关键词：虚假信息检测；藏语及藏汉混合表达；多模态一致性；传播观测不确定性；源头候选排序
+
+Abstract
+
+An examination of the Xizang-related cases considered in this dissertation shows that text alone is often insufficient for assessing veracity. Local morphological cues in Tibetan or Tibetan-Chinese mixed expressions, reused images, incomplete propagation traces, and anonymized user behavior can affect the same decision. The task is therefore formulated as an auditable process of risk detection, evidence explanation, and suspicious-source candidate ranking rather than as text classification alone. Prior work is comparatively mature for high-resource languages and well-observed propagation data, but semantic preservation, interpretable image-text mismatch, structural missingness, and the boundary between candidate ranking and responsibility attribution require separate treatment in this setting.
+
+TSMMD retains 5,832 image-text posts from 8,350 candidates, including 2,117 false and 3,715 true posts and 97,130 anonymized users. The train, validation, and test sets contain 4,082, 875, and 875 samples, respectively. These are the post-, user-, and split-level quantities verifiable from the submitted material. Counts of events, valid cascades, source-visible events, and candidate-set sizes are not reported because the underlying indexes are absent; post counts are not relabeled as event counts. The conclusions are limited to the current internal evaluation protocol.
+
+CTMC-Net, TUI-CL, and TMUFD organize content, propagation-structure, and user-behavior evidence, respectively. CTMC-Net preserves local cues in Tibetan and Tibetan-Chinese mixed expressions and represents supportive or conflicting image-text relations through capsule routing. TUI-CL examines controlled random edge removal and low-label settings. TMUFD scores suspicious spreaders and ranks Top-K source candidates. The ranking mechanism is designed to prioritize leads and support human reviewers; every candidate requires factual verification and external evidence.
+
+The main tables record a false-class F1 point estimate of 0.886 for CTMC-Net, 2.1 percentage points above MFIR at 0.865; an F1 point estimate of 0.702 for TUI-CL under 70\% controlled random edge removal; an Acc@5 point estimate of 0.803 for TMUFD; and a fusion F1 point estimate of 0.921. The submitted material does not contain five-run sequences or paired sample-level predictions, so no mean, standard deviation, confidence interval, p value, or significance marker is reported. The four CTMC-Net metrics also do not admit an integer confusion matrix under the documented 317/558 test split; the reverse-engineered figure is therefore omitted.
+
+Keywords: false information detection; Tibetan and Tibetan-Chinese mixed expressions; multimodal consistency; propagation observation uncertainty; source-candidate ranking
+
+目 录
+
+东 南 大 学 毕 业 论 文 独 创 性 声 明
+
+东 南 大 学 毕 业 论 文 使 用 授 权 声 明
+
+面向西藏区域舆情的社交网络虚假信息检测与溯源技术研究
+
+第一章 绪论
+
+1.1 研究背景
+
+1.2 研究意义
+
+1.2.1 理论意义
+
+1.2.2 技术意义
+
+1.2.3 实践意义
+
+1.3 研究挑战
+
+1.3.1 内容维度挑战
+
+1.3.2 结构维度挑战
+
+1.3.3 用户维度挑战
+
+1.4 国内外研究现状
+
+1.4.1 基于内容的检测方法
+
+1.4.2 基于传播结构的检测方法
+
+1.4.3 基于用户行为的检测方法
+
+1.4.4 近五年研究进展
+
+1.4.5 现有方法的批判性比较与本文定位
+
+1.5 特定领域与低资源语言研究
+
+1.5.1 藏语 NLP 研究现状
+
+1.5.2 研究空白与本文定位
+
+1.6 研究问题与研究挑战
+
+1.6.1 研究问题
+
+1.6.2 检测端挑战：藏语语义特征获取与跨模态证据融合
+
+1.6.3 候选排序端挑战：传播拓扑缺失、用户行为异构与候选排序解释
+
+1.6.4 研究假设与证据闭环
+
+1.6.5 核心科学问题与内容侧子问题
+
+1.7 本文的主要研究内容
+
+1.7.1 面向藏语语境异质性的多模态内容检测模型研究
+
+1.7.2 传播观测不确定性下的结构分析模型研究
+
+1.7.3 基于多维用户行为的检测与溯源技术模型研究
+
+1.7.4 内容---结构---用户三维协同框架研究
+
+1.7.5 面向西藏区域舆情的统一数据集构建与实验验证
+
+1.9 本章小结
+
+第二章 相关理论与技术基础
+
+2.1 虚假信息检测概述
+
+2.1.1 虚假信息的定义与分类
+
+2.1.2 虚假信息检测的技术演进
+
+2.1.3 评价指标体系
+
+2.1.4 面向少数民族语言网络舆情分析的关键技术链
+
+2.2 藏语自然语言处理基础
+
+2.2.1 藏语语言学特点
+
+2.2.2 藏语分词与词向量
+
+2.2.3 藏语预训练模型
+
+2.2.4 Transformer 对藏语文本表征的机制分析与适配策略
+
+2.2.5 面向藏语虚假信息检测的机制化验证指标
+
+2.3 关键深度学习技术
+
+2.3.1 Transformer 架构与注意力机制
+
+2.3.2 图神经网络（GNN）
+
+2.3.3 胶囊网络（Capsule Networks）
+
+2.3.4 对比学习（Contrastive Learning）
+
+2.3.5 多模态融合技术
+
+2.4 本章小结
+
+3.1.1 独特的书写系统
+
+3.2.1 藏语文本向量化链条与 Tokenization 关键瓶颈
+
+3.2.3 Tokenization 失配的实验验证设计
+
+3.2.4 面向藏语识别机制的验证指标体系
+
+3.5 数据来源与采集策略
+
+3.5.1 数据采集
+
+3.5.2 跨平台案例集构建与异构性控制
+
+3.6 清洗去重与信息完备性筛选
+
+3.7 事实核查与标注体系
+
+3.7.1 数据标注与核查流程
+
+3.7.2 一致性与质量控制
+
+3.9 伦理合规与隐私保护
+
+3.10 数据可用性与发布方案
+
+3.11 本章小结
+
+4.1 引言
+
+4.1.1 研究背景与问题提出
+
+4.1.2 研究动机
+
+4.1.3 本章主要贡献
+
+4.2.1 多模态虚假信息检测研究综述
+
+4.2.2 胶囊网络理论与应用
+
+4.2.3 低资源语言处理技术
+
+4.2.4 现有方法的局限性分析
+
+4.3 CTMC-Net 模型方法
+
+4.3.1 模型总体架构
+
+4.3.2 藏语文本特征编码模块
+
+4.3.3 初级胶囊生成层
+
+4.3.4 跨模态分层动态路由机制
+
+4.3.5 损失函数设计
+
+4.3.6 模型复杂度分析
+
+4.3.7 关键问题解决方案总结
+
+4.4 实验设置与实现细节
+
+4.4.1 训练流程
+
+4.4.2 数据集
+
+4.4.3 超参数设置
+
+4.4.4 评估指标与实现细节
+
+4.5 实验结果与分析
+
+4.5.1 总体性能对比
+
+4.5.2 消融实验
+
+4.5.3 可视化与案例分析
+
+5.1 引言
+
+5.1.1 传播结构分析的重要性与挑战
+
+5.1.2 核心思想与本章贡献
+
+5.2 问题定义与图构建
+
+5.2.1 信息传播图的形式化定义
+
+5.2.2 传播观测不确定性建模
+
+5.3 TUI-CL 模型框架
+
+5.3.1 图增强策略：模拟不确定性
+
+5.3.2 GNN 图编码器
+
+5.3.3 对比损失函数
+
+5.4 两阶段训练策略
+
+5.4.1 预训练阶段
+
+5.4.2 微调阶段
+
+5.7 本章小结
+
+6.1 引言
+
+6.1.1 研究动机
+
+6.1.2 技术挑战
+
+6.1.3 关键用户挖掘思想与候选排序任务衔接
+
+6.1.4 本章贡献
+
+6.3 多维特征提取与编码
+
+6.3.1 静态画像特征（Static Profile Features）
+
+6.3.2 动态行为特征（Dynamic Temporal Features）
+
+6.3.3 社交结构特征（Social Structure Features）
+
+6.4 层次化注意力融合机制：理论依据与实现细节
+
+6.4.1 阶段一：内在行为融合（Intrinsic Behavior Fusion）
+
+6.4.2 阶段二：社会角色融合（Social Role Fusion）
+
+6.6 算法伪代码
+
+6.7 实验设置与结果分析
+
+6.7.1 数据集
+
+6.7.2 评价指标与基线模型
+
+6.7.3 实验结果与分析
+
+6.7.3.1 传播者检测性能对比
+
+6.7.3.2 消融实验
+
+6.7.3.3 候选排序性能对比
+
+6.8 本章小结
+
+7.1.2 评价指标
+
+7.1.3 对比基线模型
+
+7.1.4 实现细节
+
+第八章 结论与展望
+
+8.1 全文总结
+
+8.2 研究问题回答
+
+8.3 研究创新点
+
+8.4 研究局限性
+
+8.5 未来展望
+
+致　　谢
+
+数据可用性声明
+
+参考文献
+
+作者简介
+

@@ -1,0 +1,334 @@
+\chapter{结论与展望}\label{ux7b2cux516bux7ae0-ux7ed3ux8bbaux4e0eux5c55ux671b}
+
+本章依据当前可核验数据回答研究问题，统计缺口统一转化为结论边界，不把研究计划写成实测结果。重点不是罗列三个模型，而是说明工程难题、方法机制、现有证据与适用范围如何对应。
+
+\section{全文总结}\label{ux5168ux6587ux603bux7ed3}
+
+本文研究西藏区域舆情中的虚假信息检测与源头候选排序。低资源藏语、藏汉混合表达、图文冲突、传播链不完整和匿名化用户行为共同限制可用证据。围绕这些限制，全文建立内容、传播结构和用户行为三个分支，并设计共同事件单位上的校准与融合接口。
+
+CTMC-Net组织文本与图像关系，TUI-CL考察受控缺边条件下的结构表示，TMUFD生成可疑传播者得分与Top-K候选。已有结果支持各分支在当前协议下的方向性表现；非随机结构缺失、跨平台断裂和三维独立增量不在现有实测结论范围内。
+
+在TSMMD当前划分下，CTMC-Net、TUI-CL、TMUFD与融合框架均有点估计记录。由于没有五次独立运行序列和样本级配对预测，本文不声称统计显著提升。一个可能的解释是三类证据对部分样本提供不同信息，但该解释仍受共同事件映射与去维度消融限制。
+
+笔者认为，本研究的主要价值在于把问题定义、语言输入、数据契约、模型设计和治理边界放在同一条可复核链上。单点指标可以提示方法差异，却不能替代机制对照、样本级误差与外部验证。
+
+\section{研究问题回答}\label{ux7814ux7a76ux95eeux9898ux56deux7b54}
+
+RQ1---RQ5依照``工程问题---现有证据---可支持判断---适用边界''回答。RQ1讨论藏语及藏汉混合文本表示，RQ2讨论图文关系，二者虽同属内容侧，但验证对象不同。
+
+（1）RQ1：完整模型与w/o PLM的点估计说明预训练文本表示模块对当前实现有方向性贡献。该对照同时改变词元嵌入、上下文编码和参数量，因此不能单独确认词元保真或形态锚点机制。
+
+（2）RQ2：CTMC-Net以跨模态胶囊路由表示图文关系，总体点估计与组件消融支持完整实现的方向性优势。对于表面相关但存在细微时间或地点冲突的样本，模型仍依赖外部检索与人工核查。
+
+（3）RQ3：TUI-CL在受控随机缺边与低标注设置下下降相对较缓。该结论只覆盖已定义扰动，不覆盖噪边、关键节点缺失、时间截断或真实跨平台断裂。
+
+（4）RQ4：第六章分类与Top-K点估计表明用户特征可用于缩小复核范围。解释这些数字的前提是标注源头可见、候选集合非空且规则固定；本机制致力于为审核人员提供线索优先级和辅助决策支持。
+
+（5）RQ5：第七章给出共同事件映射、校准与门控融合方案，融合点估计高于单维记录。没有同队列去维度消融和错误集合统计时，本文不确认三维互补贡献的大小。
+
+\section{研究创新点}\label{ux7814ux7a76ux521bux65b0ux70b9}
+
+本文按``工程难题的机制认识---对应方法---实验数据---适用范围''收敛创新点，避免把模型名称本身当作创新。
+
+基于当前可核验结果，主要创新概括为以下三个方面。
+
+1. 面向低资源藏汉图文，提出从输入保真到跨模态关系组织的内容证据链。CTMC-Net以藏语适配编码与胶囊路由连接文本跨度和视觉区域，F1点估计为88.6\%，较MFIR高2.1个百分点；移除PLM、Routing和Reconstruction后分别下降4.8、2.5和1.3个百分点。该创新适用于图文与局部语义证据可见的样本，不覆盖必须依赖外部时间、地点或知识检索的冲突。
+
+2. 将传播链不完整从背景噪声改写为可评价的结构扰动问题。TUI-CL通过边丢弃、候选边推断和图对比预训练构造传播视图；受控随机缺边50\%与70\%时F1分别为76.1\%和70.2\%，10\%标注设置为78.5\%。结论限定在已定义的随机缺边和低标注协议，不外推到关键节点、时间截断或整段跨平台缺失。
+
+3. 将不可直接验证的单点源头判断改写为可审计的Top-K候选排序。TMUFD融合静态画像、动态行为和社交结构，TSMMD上可疑传播者辨识F1点估计为84.5\%，Top-5为80.3\%。本机制致力于为审核人员提供线索优先级和辅助决策支持，适用范围限定为source-visible且候选集合规则明确的事件。
+
+三维框架进一步提供共同事件映射、可观测掩码、校准与人工复核接口，融合F1记录为0.921。由于同队列去维度消融与样本级配对结果不在随稿材料中，该框架被界定为工程集成贡献，不单列为已经完全证实的机制创新。
+
+\section{研究局限性}\label{ux7814ux7a76ux5c40ux9650ux6027}
+
+本研究的限制主要来自数据可观测性、统计证据、模型假设和治理边界。以下讨论保留会改变结论解释的限制，避免把局限部分写成与正文重复的免责声明。
+
+候选排序具有指向性，容易在应用中被误读。本文用候选集合呈现、得分分解、源头不可见事件单列、受控访问和审计日志降低风险。本机制致力于为审核人员提供线索优先级和辅助决策支持，不能取代事实核查、专家判断或现实责任认定。
+
+模型本身也有不同限制。CTMC-Net依赖可检测的文本实体和图像区域，对文化隐喻、低清图像、纯文本以及需要外部知识的错配能力有限，路由复杂度O(rmnd)还带来额外开销。TUI-CL只能利用可观测子图，不能恢复完全不可见的早期节点或私域路径。TMUFD依赖匿名化特征可得性和行为相对稳定性，面对协同伪装、账号漂移或候选集遗漏真实源头时会失效。
+
+数据和实验材料进一步限定了这些结论。笔者认为，与其笼统强调模型``适用范围有限''，不如逐项说明限制会改变哪一类判断；这种写法也与模型卡按用途披露性能边界的原则一致\upcite{ref152}。
+
+TSMMD主要来自公开平台、权威辟谣材料和脱敏的事件级证据。可追溯性和隐私风险因此较易控制，但半封闭群聊、私域社群、跨境平台与已删除内容中的完整传播链难以观察。结构与候选排序结论更适用于公开证据局部可见的场景，不能扩展为全平台责任判断\upcite{ref153,ref154,ref155}。
+
+三个模型仍依赖标注事件、图文样本、传播关系和匿名化用户统计。面对新平台、新事件或生成式内容，应先进行小样本校准、主动补标和置信度检查，再把输出用于风险提示。若没有人工复核资源，模型不应承担最终判定{[}178,182{]}。
+
+三维框架目前以决策层门控与校准为主，中间表示之间的交互有限。当图像证据弱、传播链大面积断裂且用户历史稀疏时，三类分支可能同时缺少信息，融合也会高置信出错。端到端异构图、检索增强核查和特征级交互值得探索，但需要与简单融合基线比较。
+
+跨平台外推缺少充分实测。微博、短视频、Twitter/X和Telegram公开频道在文本、模态、传播与账号可见性上存在差异，未来工作应采用留一平台测试、时间回放与无标签目标域适配，并报告置信区间和校准误差\upcite{ref181,ref182,ref183}。
+
+错误可能来自分类器能力不足、证据误读或证据本身缺失。文稿不含按误差类型汇总的数量和比例，因此本文不使用``主要来源''之类频率判断；重点讨论藏汉混合切分截断与细粒度时间地点图文错配两类边界。
+
+融合点估计高于单维记录，但不能据此推断至少两类证据可见时必然更稳定。没有同队列去维度消融、校准和错误集合统计时，证据不足的样本应降低置信度或转人工复核。
+
+民族文化、宗教语义和用户行为数据处理可能产生语境误读、群体标签化与重识别风险。匿名化与最小字段保留只能降低风险。异常传播者辨识与候选排序只提供复核线索，不能替代事实核查、专家判断和伦理审查\upcite{ref148,ref149,ref150}。
+
+第七章完成的是原型流程与部署方案，不是长期在线系统评估。平台接口变化、并发峰值、模型漂移、复核资源和误报处置成本都需要在合规环境中持续记录，现阶段不作生产可用性结论。
+
+复现还取决于训练环境、随机种子、配置、划分索引和评测脚本是否实物归档。受平台规则和隐私限制，数据集贡献应表述为统一评价框架及受控复现方案，而非完全公开的原始社交媒体数据\upcite{ref153,ref154}。
+
+这些限制把适用场景收缩到公开文本、图像、传播交互和匿名化用户统计至少部分可见的条件。端到端加密社群、传播链完全不可见、纯语音或深伪视频以及高度组织化的跨平台操纵，需要额外数据授权、证据对齐与人工核查。
+
+\section{未来展望}\label{ux672aux6765ux5c55ux671b}
+
+未来工作优先围绕会改变现有结论的证据展开：多平台与时间外测、同队列去维度消融、藏汉混合输入审计、外部图像证据检索以及长期部署校准。评价重点不仅是指标变化，还包括机制证据、适用边界和人工复核成本。
+
+总体目标是形成面向少数民族语言网络舆情的可复核技术链。藏语文本表示、真实性检测、话题演化、实体识别、候选排序和人工复核可以共享数据版本与审计接口，但每个模块仍需保留独立评价。
+
+（1）持续扩展数据并记录时间变化。结合弱监督、主动学习和增量标注覆盖更多事件与时期，同时保留版本、筛除原因和事件级划分，以测量分布漂移，而不只增加样本数量\upcite{ref13,ref31,ref85}。
+
+（2）研究跨平台传播链与身份对齐。实体链接、账号匹配和多源证据可以提高候选可追溯性，但也会增加重识别风险，因而需要把授权、误匹配率和source-invisible比例一并报告\upcite{ref3,ref50,ref51,ref59}。
+
+（3）比较端到端异构融合与简单决策融合。把文本、图像、帖子、用户和关系放入统一图模型，可能减少分支间的信息损失；也可能增加数据泄漏和优化难度，必须与平均、逻辑回归和固定权重基线对照\upcite{ref35,ref36,ref37,ref56,ref59,ref61}。
+
+（4）评估基础模型与少样本适配。多模态基础模型、Prompt Tuning和Adapter Tuning应在藏语、藏汉混合表达和地方场景图像上作同一划分比较，重点报告词元覆盖、标注效率、校准和跨事件衰减。
+
+（5）建立AIGC专项测试。生成文本、合成图像和深度伪造会改变内容指纹，也可能通过人机协同传播改变结构与用户特征。检测策略应结合跨模态一致性、生成痕迹和对抗训练，并在未知生成器上测试\upcite{ref33,ref34,ref37,ref145,ref146,ref147,ref161,ref180,ref184,ref185}。
+
+AIGC子集可区分生成文本、生成图像、文本改写、图像风格迁移、深伪视频和跨模态协同伪造。藏语与藏汉混合表达还需单列翻译、改写和跨语种迁移造成的语义漂移，以判断模型是在识别某一生成器，还是能适应新的伪造方式。
+
+（6）改进候选解释。证据检索、知识增强和因果分析可用于说明``为何可疑''和``为何进入候选''，但解释本身也需接受反证和人工复核，不能把生成式说明当作事实证据\upcite{ref19,ref20,ref21,ref165,ref166,ref186,ref187}。
+
+（7）把隐私和伦理约束纳入训练与部署。联邦学习、差分隐私和安全多方计算可用于数据不可出域场景，同时需要文化顾问、人工复核、审计日志和申诉纠错机制\upcite{ref78,ref79,ref80,ref81,ref87,ref88,ref89,ref188}。
+
+（8）探索联合任务与跨语言迁移。立场识别可作为真实性判别的辅助信号{[}17-18{]}，结构证据可与立场分布共同建模\upcite{ref56}；XLM-RoBERTa、mBERT和CINO的跨语言迁移路径则应在相同数据、tokenizer审计和少样本设置下比较\upcite{ref100,ref101,ref103}。
+
+西藏区域舆情中的虚假信息长期变化且具有对抗性。本文提供的是阶段性的数据、模型和评价框架。后续改进不应只看指标是否上升，还要检查机制证据、适用边界和人工复核成本。
+
+数据共享、伦理审查、跨平台外测和部署评估需要随版本持续更新。复现包应包含脱敏特征、示例和受控申请材料；实验报告应常规提供留一平台结果、校准和失败案例；部署评估还要记录复核通过率、误报成本和模型漂移。只有这些条件与模型指标同时满足，研究原型才可能进入持续应用。
+
+\hfill\break
+
+\textbf{数据可用性声明}
+
+TSMMD涉及公开平台材料、权威辟谣信息和匿名化用户特征。受平台规则、个人信息保护与研究伦理约束，原始文本、图像、账号标识、精确时间地理信息、完整传播路径及可重识别材料不公开。本文的数据可用性限于正文所列统计、字段说明和匿名化流程；任何进一步访问均须经课题组与机构审核，并遵守用途限定、最小化存储和禁止反识别/二次分发要求。
+
+\begin{thebibliography}{188}
+\setlength{\itemsep}{0pt}\small
+\bibitem{ref1} HU L, WEI S, ZHAO Z, et al. Deep Learning for Fake News Detection: A Comprehensive Survey[J]. AI Open, 2022, 3: 133-155. DOI: 10.1016/j.aiopen.2022.09.001.
+\bibitem{ref2} OSHIKAWA R, QIAN J, WANG W Y. A Survey on Natural Language Processing for Fake News Detection[C]//Proceedings of the Twelfth Language Resources and Evaluation Conference. Marseille, France: European Language Resources Association, 2020: 6086-6093. \url{https://aclanthology.org/2020.lrec-1.747/}
+\bibitem{ref3} SHU K, WANG S, LEE D, et al. Beyond News Contents: The Role of Social Context for Fake News Detection[C]//Proceedings of the Twelfth ACM International Conference on Web Search and Data Mining. Melbourne, VIC, Australia: ACM, 2019: 312-320. DOI: 10.1145/3289600.3290994.
+\bibitem{ref4} SHU K, SLIVA A, WANG S, et al. Fake News Detection on Social Media: A Data Mining Perspective[J]. ACM SIGKDD Explorations Newsletter, 2017, 19(1): 22-36. DOI: 10.1145/3137597.3137600.
+\bibitem{ref5} ZHOU X, ZAFARANI R. A Survey of Fake News: Fundamental Theories, Detection Methods, and Opportunities[J]. ACM Computing Surveys, 2020, 53(5): 109:1-109:40. DOI: 10.1145/3395046.
+\bibitem{ref6} CASTILLO C, MENDOZA M, POBLETE B. Information Credibility on Twitter[C]//Proceedings of the 20th International Conference on World Wide Web (WWW '11). Hyderabad, India: ACM, 2011: 675-684. DOI: 10.1145/1963405.1963500.
+\bibitem{ref7} PEREZ-ROSAS V, KLEINBERG B, LEFEBVRE A, et al. Automatic Detection of Fake News[C]//Proceedings of the 27th International Conference on Computational Linguistics. Santa Fe, NM, USA: Association for Computational Linguistics, 2018: 3391-3401. \url{https://aclanthology.org/C18-1287/}
+\bibitem{ref8} MA J, GAO W, MITRA P, et al. Detecting Rumors from Microblogs with Recurrent Neural Networks[C]//Proceedings of the Twenty-Fifth International Joint Conference on Artificial Intelligence. New York, NY, USA: AAAI Press, 2016: 3818-3824. \url{https://www.ijcai.org/Proceedings/16/Papers/537.pdf}
+\bibitem{ref9} KIM Y. Convolutional Neural Networks for Sentence Classification[C]//Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP). Doha, Qatar: Association for Computational Linguistics, 2014: 1746-1751. DOI: 10.3115/v1/D14-1181.
+\bibitem{ref10} HOCHREITER S, SCHMIDHUBER J. Long Short-Term Memory[J]. Neural Computation, 1997, 9(8): 1735-1780. DOI: 10.1162/neco.1997.9.8.1735.
+\bibitem{ref11} DEVLIN J, CHANG M W, LEE K, et al. BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding[C]//Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers). Minneapolis, Minnesota: Association for Computational Linguistics, 2019: 4171-4186. DOI: 10.18653/v1/N19-1423.
+\bibitem{ref12} LIU Y, OTT M, GOYAL N, et al. RoBERTa: A Robustly Optimized BERT Pretraining Approach[EB/OL]. arXiv:1907.11692, 2019[2026-04-10]. DOI: 10.48550/arXiv.1907.11692.
+\bibitem{ref13} SHU K, MAHUDESWARAN D, WANG S, et al. FakeNewsNet: A Data Repository with News Content, Social Context, and Spatiotemporal Information for Studying Fake News on Social Media[J]. Big Data, 2020, 8(3): 171-188. DOI: 10.1089/big.2020.0062.
+\bibitem{ref14} WANG W Y. "Liar, Liar Pants on Fire": A New Benchmark Dataset for Fake News Detection[C]//Proceedings of the 55th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers). Vancouver, Canada: Association for Computational Linguistics, 2017: 422-426. DOI: 10.18653/v1/P17-2067.
+\bibitem{ref15} BALY R, MOHTARAMI M, GLASS J, et al. Integrating Stance Detection and Fact Checking in a Unified Corpus[C]//Proceedings of the 2018 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 2 (Short Papers). New Orleans, Louisiana, USA: Association for Computational Linguistics, 2018: 21-27. DOI: 10.18653/v1/N18-2004.
+\bibitem{ref16} BALY R, KARADZHOV G, ALEXANDROV D, et al. Predicting Factuality of Reporting and Bias of News Media Sources[C]//Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing. Brussels, Belgium: Association for Computational Linguistics, 2018: 3528-3539. DOI: 10.18653/v1/D18-1389.
+\bibitem{ref17} DERCZYNSKI L, BONTCHEVA K, LIAKATA M, et al. SemEval-2017 Task 8: RumourEval: Determining Rumour Veracity and Support for Rumours[C]//Proceedings of the 11th International Workshop on Semantic Evaluation (SemEval-2017). Vancouver, Canada: Association for Computational Linguistics, 2017: 69-76. DOI: 10.18653/v1/S17-2006.
+\bibitem{ref18} GORRELL G, KOCHKINA E, LIAKATA M, et al. SemEval-2019 Task 7: RumourEval, Determining Rumour Veracity and Support for Rumours[C]//Proceedings of the 13th International Workshop on Semantic Evaluation. Minneapolis, Minnesota, USA: Association for Computational Linguistics, 2019: 845-854. DOI: 10.18653/v1/S19-2147.
+\bibitem{ref19} THORNE J, VLACHOS A, CHRISTODOULOPOULOS C, et al. FEVER: A Large-scale Dataset for Fact Extraction and VERification[C]//Proceedings of the 2018 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long Papers). New Orleans, Louisiana, USA: Association for Computational Linguistics, 2018: 809-819. DOI: 10.18653/v1/N18-1074.
+\bibitem{ref20} POPAT K, MUKHERJEE S, YATES A, et al. DeClarE: Debunking Fake News and False Claims using Evidence-Aware Deep Learning[C]//Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing. Brussels, Belgium: Association for Computational Linguistics, 2018: 22-32. DOI: 10.18653/v1/D18-1003.
+\bibitem{ref21} VLACHOS A, RIEDEL S. Fact Checking: Task Definition and Dataset Construction[C]//Proceedings of the ACL 2014 Workshop on Language Technologies and Computational Social Science. Baltimore, MD, USA: Association for Computational Linguistics, 2014: 18-22. DOI: 10.3115/v1/W14-2508.
+\bibitem{ref22} GAO F, HUANG C, LIU Y, et al. TLUE: A Tibetan Language Understanding Evaluation Benchmark[C]//Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing. Suzhou, China: Association for Computational Linguistics, 2025: 35071-35097. DOI: 10.18653/v1/2025.emnlp-main.1777.
+\bibitem{ref23} FAROKHIAN M, RAFE V, VEISI H. Fake news detection using dual BERT deep neural networks[J]. Multimedia Tools and Applications, 2024, 83(15): 43831-43848. DOI: 10.1007/s11042-023-17115-w.
+\bibitem{ref24} GRUPPI M, HORNE B D, ADALI S. NELA-GT-2020: A Large Multi-Labelled News Dataset for The Study of Misinformation in News Articles[EB/OL]. arXiv:2102.04567, 2021[2026-04-09]. DOI: 10.48550/arXiv.2102.04567.
+\bibitem{ref25} JIN Z, CAO J, ZHANG Y, et al. News Verification by Exploiting Conflicting Social Viewpoints in Microblogs[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2016, 30(1): 2972-2978. DOI: 10.1609/aaai.v30i1.10382.
+\bibitem{ref26} POTTHAST M, KIESEL J, REINARTZ K, et al. A Stylometric Inquiry into Hyperpartisan and Fake News[C]//Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers). Melbourne, Australia: Association for Computational Linguistics, 2018: 231-240. DOI: 10.18653/v1/P18-1022.
+\bibitem{ref27} TOLOSANA R, VERA-RODRIGUEZ R, FIERREZ J, et al. Deepfakes and Beyond: A Survey of Face Manipulation and Fake Detection[J]. Information Fusion, 2020, 64: 131-148. DOI: 10.1016/j.inffus.2020.06.014.
+\bibitem{ref28} WANG Y, MA F, JIN Z, et al. EANN: Event Adversarial Neural Networks for Multi-Modal Fake News Detection[C]//Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining. London, United Kingdom: ACM, 2018: 849-857. DOI: 10.1145/3219819.3219903.
+\bibitem{ref29} WU Y, ZHAN P, ZHANG Y, et al. Multimodal Fusion with Co-Attention Networks for Fake News Detection[C]//Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021. Online: Association for Computational Linguistics, 2021: 2560-2569. DOI: 10.18653/v1/2021.findings-acl.226.
+\bibitem{ref30} SINGHAL S, KABRA A, SHARMA M, et al. SpotFake+: A Multimodal Framework for Fake News Detection via Transfer Learning (Student Abstract)[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2020, 34(10): 13915-13916. DOI: 10.1609/aaai.v34i10.7230.
+\bibitem{ref31} NAKAMURA K, LEVY S, WANG W Y. Fakeddit: A New Multimodal Benchmark Dataset for Fine-Grained Fake News Detection[C]//Proceedings of the Twelfth Language Resources and Evaluation Conference. Marseille, France: European Language Resources Association, 2020: 6149-6157. \url{https://aclanthology.org/2020.lrec-1.755/}
+\bibitem{ref32} ROSSLER A, COZZOLINO D, VERDOLIVA L, et al. FaceForensics++: Learning to Detect Manipulated Facial Images[C]//Proceedings of the IEEE/CVF International Conference on Computer Vision. Seoul, Republic of Korea: IEEE, 2019: 1-11. DOI: 10.1109/ICCV.2019.00009.
+\bibitem{ref33} GUERA D, DELP E J. Deepfake Video Detection Using Recurrent Neural Networks[C]//2018 15th IEEE International Conference on Advanced Video and Signal Based Surveillance (AVSS). Auckland, New Zealand: IEEE, 2018: 1-6. DOI: 10.1109/AVSS.2018.8639163.
+\bibitem{ref34} MIRSKY Y, LEE W. The Creation and Detection of Deepfakes: A Survey[J]. ACM Computing Surveys, 2021, 54(1): 1-41. DOI: 10.1145/3425780.
+\bibitem{ref35} QIAN S, WANG J, HU J, et al. Hierarchical Multi-modal Contextual Attention Network for Fake News Detection[C]//Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval. Virtual Event, Canada: ACM, 2021: 153-162. DOI: 10.1145/3404835.3462871.
+\bibitem{ref36} LI J, SELVARAJU R R, GOTMARE A D, et al. Align before Fuse: Vision and Language Representation Learning with Momentum Distillation[C]//Advances in Neural Information Processing Systems 34. Red Hook, NY, USA: Curran Associates, Inc., 2021: 9694-9705. \url{https://proceedings.neurips.cc/paper/2021/hash/505259756244493872b7709a8a01b536-Abstract.html}
+\bibitem{ref37} JIA C, YANG Y, XIA Y, et al. Scaling Up Visual and Vision-Language Representation Learning With Noisy Text Supervision[C]//Proceedings of the 38th International Conference on Machine Learning. Proceedings of Machine Learning Research, 2021, 139: 4904-4916. \url{https://proceedings.mlr.press/v139/jia21b.html}
+\bibitem{ref38} XUE L, CONSTANT N, ROBERTS A, et al. mT5: A Massively Multilingual Pre-trained Text-to-Text Transformer[C]//Proceedings of the 2021 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. Online: Association for Computational Linguistics, 2021: 483-498. DOI: 10.18653/v1/2021.naacl-main.41.
+\bibitem{ref39} KUDO T, RICHARDSON J. SentencePiece: A simple and language independent subword tokenizer and detokenizer for Neural Text Processing[C]//Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing: System Demonstrations. Brussels, Belgium: Association for Computational Linguistics, 2018: 66-71. DOI: 10.18653/v1/D18-2012.
+\bibitem{ref40} SENNRICH R, HADDOW B, BIRCH A. Neural Machine Translation of Rare Words with Subword Units[C]//Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers). Berlin, Germany: Association for Computational Linguistics, 2016: 1715-1725. DOI: 10.18653/v1/P16-1162.
+\bibitem{ref41} XUE L, BARUA A, CONSTANT N, et al. ByT5: Towards a Token-Free Future with Pre-trained Byte-to-Byte Models[J]. Transactions of the Association for Computational Linguistics, 2022, 10: 291-306. DOI: 10.1162/tacl\_a\_00461.
+\bibitem{ref42} CLARK J H, GARRETTE D, TURC I, et al. Canine: Pre-training an Efficient Tokenization-Free Encoder for Language Representation[J]. Transactions of the Association for Computational Linguistics, 2022, 10: 73-91. DOI: 10.1162/tacl\_a\_00448.
+\bibitem{ref43} HU J, RUDER S, SIDDHANT A, et al. XTREME: A Massively Multilingual Multi-task Benchmark for Evaluating Cross-lingual Generalisation[C]//Proceedings of the 37th International Conference on Machine Learning. Proceedings of Machine Learning Research, 2020, 119: 4411-4421. \url{https://proceedings.mlr.press/v119/hu20b.html}
+\bibitem{ref44} RUDER S, PETERS M E, SWAYAMDIPTA S, et al. Transfer Learning in Natural Language Processing[C]//Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Tutorials. Minneapolis, Minnesota, USA: Association for Computational Linguistics, 2019: 15-18. DOI: 10.18653/v1/N19-5004.
+\bibitem{ref45} LIU Y, GU J, GOYAL N, et al. Multilingual Denoising Pre-training for Neural Machine Translation[J]. Transactions of the Association for Computational Linguistics, 2020, 8: 726-742. DOI: 10.1162/tacl\_a\_00343.
+\bibitem{ref46} NLLB TEAM, COSTA-JUSSÀ M R, CROSS J, et al. No Language Left Behind: Scaling Human-Centered Machine Translation[EB/OL]. arXiv:2207.04672, 2022[2026-04-11]. DOI: 10.48550/arXiv.2207.04672.
+\bibitem{ref47} VOSOUGHI S, ROY D, ARAL S. The Spread of True and False News Online[J]. Science, 2018, 359(6380): 1146-1151. DOI: 10.1126/science.aap9559.
+\bibitem{ref48} ZUBIAGA A, AKER A, BONTCHEVA K, et al. Detection and Resolution of Rumours in Social Media: A Survey[J]. ACM Computing Surveys, 2018, 51(2): Article 32, 36 pages. DOI: 10.1145/3161603.
+\bibitem{ref49} KWON S, CHA M, JUNG K, et al. Prominent Features of Rumor Propagation in Online Social Media[C]//2013 IEEE 13th International Conference on Data Mining. Dallas, TX, USA: IEEE, 2013: 1103-1108. DOI: 10.1109/ICDM.2013.61.
+\bibitem{ref50} ZUBIAGA A, LIAKATA M, PROCTER R, et al. Analysing How People Orient to and Spread Rumours in Social Media by Looking at Conversational Threads[J]. PLoS One, 2016, 11(3): e0150989. DOI: 10.1371/journal.pone.0150989.
+\bibitem{ref51} MA J, GAO W, WEI Z, et al. Detect Rumors Using Time Series of Social Context Information on Microblogging Websites[C]//Proceedings of the 24th ACM International on Conference on Information and Knowledge Management. New York, NY, USA: ACM, 2015: 1751-1754. DOI: 10.1145/2806416.2806607.
+\bibitem{ref52} KIPF T N, WELLING M. Semi-Supervised Classification with Graph Convolutional Networks[C/OL]//International Conference on Learning Representations. Toulon, France, 2017[2026-04-11]. \url{https://openreview.net/forum?id=SJU4ayYgl}
+\bibitem{ref53} HAMILTON W, YING Z, LESKOVEC J. Inductive Representation Learning on Large Graphs[C]//Advances in Neural Information Processing Systems 30. Red Hook, NY, USA: Curran Associates, Inc., 2017: 1024-1034. \url{https://papers.nips.cc/paper/6703-inductive-representation-learning-on-large-graphs}
+\bibitem{ref54} VELICKOVIC P, CUCURULL G, CASANOVA A, et al. Graph Attention Networks[C/OL]//International Conference on Learning Representations. Vancouver, Canada, 2018[2026-04-11]. \url{https://openreview.net/forum?id=rJXMpikCZ}
+\bibitem{ref55} XU K, HU W, LESKOVEC J, et al. How Powerful are Graph Neural Networks?[C/OL]//International Conference on Learning Representations. New Orleans, LA, USA, 2019[2026-04-11]. \url{https://openreview.net/forum?id=ryGs6iA5Km}
+\bibitem{ref56} BIAN T, XIAO X, XU T, et al. Rumor Detection on Social Media with Bi-Directional Graph Convolutional Networks[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2020, 34(1): 549-556. DOI: 10.1609/aaai.v34i01.5393.
+\bibitem{ref57} WU Z, PI D, CHEN J, et al. Rumor detection based on propagation graph neural network with attention mechanism[J]. Expert Systems with Applications, 2020, 158: 113595. DOI: 10.1016/j.eswa.2020.113595.
+\bibitem{ref58} LIU Y, WU Y F. Early Detection of Fake News on Social Media Through Propagation Path Classification with Recurrent and Convolutional Networks[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2018, 32(1): 354-361. DOI: 10.1609/aaai.v32i1.11268.
+\bibitem{ref59} HU L, YANG T, ZHANG L, et al. Compare to The Knowledge: Graph Neural Fake News Detection with External Knowledge[C]//Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers). Online: Association for Computational Linguistics, 2021: 754-763. DOI: 10.18653/v1/2021.acl-long.62.
+\bibitem{ref60} MA J, GAO W, WONG K F. Rumor Detection on Twitter with Tree-Structured Recursive Neural Networks[C]//Proceedings of the 56th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers). Melbourne, Australia: Association for Computational Linguistics, 2018: 1980-1989. DOI: 10.18653/v1/P18-1184.
+\bibitem{ref61} MONTI F, FRASCA F, EYNARD D, et al. Fake News Detection on Social Media using Geometric Deep Learning[EB/OL]. arXiv:1902.06673, 2019[2026-04-11]. DOI: 10.48550/arXiv.1902.06673.
+\bibitem{ref62} GUO M, CHEN C, HOU C, et al. FGDGNN: Fine-Grained Dynamic Graph Neural Network for Rumor Detection on Social Media[C]//Findings of the Association for Computational Linguistics: ACL 2025. Vienna, Austria: Association for Computational Linguistics, 2025: 5676-5687. DOI: 10.18653/v1/2025.findings-acl.296.
+\bibitem{ref63} HU B, SHENG Q, CAO J, et al. Learn over Past, Evolve for Future: Forecasting Temporal Trends for Fake News Detection[C]//Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 5: Industry Track). Toronto, Canada: Association for Computational Linguistics, 2023: 116-125. DOI: 10.18653/v1/2023.acl-industry.13.
+\bibitem{ref64} VELICKOVIC P, FEDUS W, HAMILTON W L, et al. Deep Graph Infomax[C/OL]//International Conference on Learning Representations. New Orleans, LA, USA, 2019[2026-04-11]. \url{https://openreview.net/forum?id=rklz9iAcKQ}
+\bibitem{ref65} ZHU Y, XU Y, YU F, et al. Deep Graph Contrastive Representation Learning[EB/OL]. arXiv:2006.04131, 2020[2026-04-11]. DOI: 10.48550/arXiv.2006.04131.
+\bibitem{ref66} THAKOOR S, TALLEC C, AZAR M G, et al. Bootstrapped Representation Learning on Graphs[C/OL]//ICLR 2021 Workshop on Geometrical and Topological Representation Learning. 2021[2026-04-11]. \url{https://openreview.net/forum?id=QrzVRAA49Ud}
+\bibitem{ref67} WANG T, ISOLA P. Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere[C]//Proceedings of the 37th International Conference on Machine Learning. Proceedings of Machine Learning Research, 2020, 119: 9929-9939. \url{https://proceedings.mlr.press/v119/wang20k.html}
+\bibitem{ref68} VAN DEN OORD A, LI Y, VINYALS O. Representation Learning with Contrastive Predictive Coding[EB/OL]. arXiv:1807.03748, 2018[2026-04-11]. DOI: 10.48550/arXiv.1807.03748.
+\bibitem{ref69} KOCHKINA E, LIAKATA M, AUGENSTEIN I. Turing at SemEval-2017 Task 8: Sequential Approach to Rumour Stance Classification with Branch-LSTM[C]//Proceedings of the 11th International Workshop on Semantic Evaluation (SemEval-2017). Vancouver, Canada: Association for Computational Linguistics, 2017: 475-480. DOI: 10.18653/v1/S17-2083.
+\bibitem{ref70} ZUBIAGA A, KOCHKINA E, LIAKATA M, et al. Discourse-aware Rumour Stance Classification in Social Media Using Sequential Classifiers[J]. Information Processing \& Management, 2018, 54(2): 273-290. DOI: 10.1016/j.ipm.2017.11.009.
+\bibitem{ref71} LUKASIK M, SRIJITH P K, VU D, et al. Hawkes Processes for Continuous Time Sequence Classification: An Application to Rumour Stance Classification in Twitter[C]//Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 2: Short Papers). Berlin, Germany: Association for Computational Linguistics, 2016: 393-398. DOI: 10.18653/v1/P16-2064.
+\bibitem{ref72} SHAH D, ZAMAN T. Detecting Sources of Computer Viruses in Networks: Theory and Experiment[C]//Proceedings of the ACM SIGMETRICS International Conference on Measurement and Modeling of Computer Systems. New York, NY, USA: ACM, 2010: 203-214. DOI: 10.1145/1811039.1811063.
+\bibitem{ref73} SHAH D, ZAMAN T. Rumors in a Network: Who's the Culprit?[J]. IEEE Transactions on Information Theory, 2011, 57(8): 5163-5181. DOI: 10.1109/TIT.2011.2158885.
+\bibitem{ref74} DOU Y, SHU K, XIA C, et al. User Preference-Aware Fake News Detection[C]//Proceedings of the 44th International ACM SIGIR Conference on Research and Development in Information Retrieval. Virtual Event, Canada: ACM, 2021: 2051-2055. DOI: 10.1145/3404835.3462990.
+\bibitem{ref75} SHU K, WANG S, LIU H. Understanding User Profiles on Social Media for Fake News Detection[C]//2018 IEEE Conference on Multimedia Information Processing and Retrieval. Miami, FL, USA: IEEE, 2018: 430-435. DOI: 10.1109/MIPR.2018.00092.
+\bibitem{ref76} FERRARA E, VAROL O, DAVIS C A, et al. The Rise of Social Bots[J]. Communications of the ACM, 2016, 59(7): 96-104. DOI: 10.1145/2818717.
+\bibitem{ref77} CRESCI S, DI PIETRO R, PETROCCHI M, et al. The Paradigm-Shift of Social Spambots: Evidence, Theories, and Tools for the Arms Race[C]//Proceedings of the 26th International Conference Companion on World Wide Web. Republic and Canton of Geneva, CHE: International World Wide Web Conferences Steering Committee, 2017: 963-972. DOI: 10.1145/3041021.3055135.
+\bibitem{ref78} VAROL O, FERRARA E, DAVIS C A, et al. Online Human-Bot Interactions: Detection, Estimation, and Characterization[C]//Proceedings of the International AAAI Conference on Web and Social Media. 2017, 11(1): 280-289. DOI: 10.1609/icwsm.v11i1.14871.
+\bibitem{ref79} BESSI A, FERRARA E. Social Bots Distort the 2016 U.S. Presidential Election Online Discussion[J]. First Monday, 2016, 21(11). DOI: 10.5210/fm.v21i11.7090.
+\bibitem{ref80} STELLA M, FERRARA E, DE DOMENICO M. Bots Increase Exposure to Negative and Inflammatory Content in Online Social Systems[J]. Proceedings of the National Academy of Sciences of the United States of America, 2018, 115(49): 12435-12440. DOI: 10.1073/pnas.1803470115.
+\bibitem{ref81} CRESCI S, DI PIETRO R, PETROCCHI M, et al. Fame for Sale: Efficient Detection of Fake Twitter Followers[J]. Decision Support Systems, 2015, 80: 56-71. DOI: 10.1016/j.dss.2015.09.003.
+\bibitem{ref82} SHAO C, CIAMPAGLIA G L, VAROL O, et al. The Spread of Low-Credibility Content by Social Bots[J]. Nature Communications, 2018, 9(1): 4787. DOI: 10.1038/s41467-018-06930-7.
+\bibitem{ref83} SATTAROV O, CHOI J. Detection of Rumors and Their Sources in Social Networks: A Comprehensive Survey[J]. IEEE Transactions on Big Data, 2025, 11(3): 1528-1547. DOI: 10.1109/TBDATA.2024.3522801.
+\bibitem{ref84} AL-THULAIA F, HASHEMI GOLPAYEGANI S A. Graph-based approaches for rumor detection in social networks: a systematic review[J]. Expert Systems with Applications, 2026, 298: 129786. DOI: 10.1016/j.eswa.2025.129786.
+\bibitem{ref85} SHU K, MAHUDESWARAN D, LIU H. FakeNewsTracker: A Tool for Fake News Collection, Detection, and Visualization[J]. Computational and Mathematical Organization Theory, 2019, 25(1): 60-71. DOI: 10.1007/s10588-018-09280-3.
+\bibitem{ref86} RUCHANSKY N, SEO S, LIU Y. CSI: A Hybrid Deep Model for Fake News Detection[C]//Proceedings of the 2017 ACM on Conference on Information and Knowledge Management. Singapore: ACM, 2017: 797-806. DOI: 10.1145/3132847.3132877.
+\bibitem{ref87} PENNYCOOK G, RAND D G. The Psychology of Fake News[J]. Trends in Cognitive Sciences, 2021, 25(5): 388-402. DOI: 10.1016/j.tics.2021.02.007.
+\bibitem{ref88} LEWANDOWSKY S, ECKER U K H, COOK J. Beyond Misinformation: Understanding and Coping with the Post-Truth Era[J]. Journal of Applied Research in Memory and Cognition, 2017, 6(4): 353-369. DOI: 10.1016/j.jarmac.2017.07.008.
+\bibitem{ref89} SOUTHWELL B G, THORSON E A, SHEBLE L, eds. Misinformation and Mass Audiences[M]. Austin: University of Texas Press, 2018. \url{https://utpress.utexas.edu/9781477314562/}
+\bibitem{ref90} TAHMASEBI S, MÜLLER-BUDACK E, EWERTH R. Multimodal Misinformation Detection using Large Vision-Language Models[EB/OL]. arXiv:2407.14321, 2024[2026-06-21]. \url{https://arxiv.org/abs/2407.14321}
+\bibitem{ref91} JIANG Y, WANG Y. Large Visual-Language Models Are Also Good Classifiers: A Study of In-Context Multimodal Fake News Detection[EB/OL]. arXiv:2407.12879, 2024[2026-06-21]. \url{https://arxiv.org/abs/2407.12879}
+\bibitem{ref92} JIN R, FU R, WEN Z, et al. Fake News Detection and Manipulation Reasoning via Large Vision-Language Models[EB/OL]. arXiv:2407.02042, 2024[2026-06-21]. \url{https://arxiv.org/abs/2407.02042}
+\bibitem{ref93} WANG L Z, MA Y, GAO R, et al. MegaFake: A Theory-Driven Dataset of Fake News Generated by Large Language Models[EB/OL]. arXiv:2408.11871, 2024[2026-06-21]. \url{https://arxiv.org/abs/2408.11871}
+\bibitem{ref94} LAKARA K, CHANNING G, SOCK J, et al. LLM-Consensus: Multi-Agent Debate for Visual Misinformation Detection[EB/OL]. arXiv:2410.20140, 2024[2026-06-21]. \url{https://arxiv.org/abs/2410.20140}
+\bibitem{ref95} HAN C, ZHENG W, TANG X. Debate-to-Detect: Reformulating Misinformation Detection as a Real-World Debate with Large Language Models[C]//Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing. Suzhou, China: Association for Computational Linguistics, 2025: 15114-15129. DOI: 10.18653/v1/2025.emnlp-main.764.
+\bibitem{ref96} GAO Y, FEI J, CHEN N, et al. MELLA: Bridging Linguistic Capability and Cultural Groundedness for Low-Resource Language MLLMs[EB/OL]. arXiv:2508.05502, 2025[2026-06-21]. \url{https://arxiv.org/abs/2508.05502}
+\bibitem{ref97} NYANDWI J D D, SONG Y, KHANUJA S, NEUBIG G. Grounding Multilingual Multimodal LLMs With Cultural Knowledge[EB/OL]. arXiv:2508.07414, 2025[2026-06-21]. \url{https://arxiv.org/abs/2508.07414}
+\bibitem{ref98} CUI C, JIA C. Propagation Tree Is Not Deep: Adaptive Graph Contrastive Learning Approach for Rumor Detection[EB/OL]. arXiv:2508.07201, 2025[2026-06-21]. \url{https://arxiv.org/abs/2508.07201}
+\bibitem{ref99} STERCHI M, BRACK N, HILFIKER L. Graph Neural Networks for Source Detection: A Review and Benchmark Study[EB/OL]. arXiv:2512.20657, 2025[2026-06-21]. \url{https://arxiv.org/abs/2512.20657}
+\bibitem{ref100} CONNEAU A, KHANDELWAL K, GOYAL N, et al. Unsupervised Cross-lingual Representation Learning at Scale[C]//Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics. Online: Association for Computational Linguistics, 2020: 8440-8451. DOI: 10.18653/v1/2020.acl-main.747.
+\bibitem{ref101} PIRES T, SCHLINGER E, GARRETTE D. How Multilingual is Multilingual BERT?[C]//Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics. Florence, Italy: Association for Computational Linguistics, 2019: 4996-5001. DOI: 10.18653/v1/P19-1493.
+\bibitem{ref102} HEDDERICH M A, LANGE L, ADEL H, et al. A Survey on Recent Approaches for Natural Language Processing in Low-Resource Scenarios[C]//Proceedings of the 2021 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. Online: Association for Computational Linguistics, 2021: 2545-2568. DOI: 10.18653/v1/2021.naacl-main.201.
+\bibitem{ref103} YANG Z, XU Z, CUI Y, et al. CINO: A Chinese Minority Pre-trained Language Model[C]//Proceedings of the 29th International Conference on Computational Linguistics. Gyeongju, Republic of Korea: International Committee on Computational Linguistics, 2022: 3937-3949. \url{https://aclanthology.org/2022.coling-1.346/}
+\bibitem{ref104} LV H, PU C, DUO L, et al. T-LLaMA: a Tibetan large language model based on LLaMA2[J]. Complex \& Intelligent Systems, 2025, 11: 72. DOI: 10.1007/s40747-024-01641-7.
+\bibitem{ref105} CUI Y, CHE W, LIU T, et al. Revisiting Pre-Trained Models for Chinese Natural Language Processing[C]//Findings of the Association for Computational Linguistics: EMNLP 2020. Online: Association for Computational Linguistics, 2020: 657-668. DOI: 10.18653/v1/2020.findings-emnlp.58.
+\bibitem{ref106} DENG J, CHEN L, ZHANG T, et al. TiKEM: 基于知识增强的藏文预训练语言模型 (TiKEM: Knowledge Enhanced Tibetan Pre-trained Language Model)[C]//Proceedings of the 22nd Chinese National Conference on Computational Linguistics. Harbin, China: Chinese Information Processing Society of China, 2023: 135-144. \url{https://aclanthology.org/2023.ccl-1.12/}
+\bibitem{ref107} AN B. Prompt-based for Low-Resource Tibetan Text Classification[J]. ACM Transactions on Asian and Low-Resource Language Information Processing, 2023, 22(8): 207:1-207:13. DOI: 10.1145/3603168.
+\bibitem{ref108} ZHU Y, XU Y, YU F, et al. Graph Contrastive Learning with Adaptive Augmentation[C]//Proceedings of the Web Conference 2021. New York, NY, USA: ACM, 2021: 2069-2080. DOI: 10.1145/3442381.3449802.
+\bibitem{ref109} KHATTAR D, GOUD J S, GUPTA M, et al. MVAE: Multimodal Variational Autoencoder for Fake News Detection[C]//Proceedings of the 2019 World Wide Web Conference. San Francisco, CA, USA: ACM, 2019: 2915-2921. DOI: 10.1145/3308558.3313552.
+\bibitem{ref110} WU L, LONG Y, GAO C, et al. MFIR: Multimodal fusion and inconsistency reasoning for explainable fake news detection[J]. Information Fusion, 2023, 100: 101944. DOI: 10.1016/j.inffus.2023.101944.
+\bibitem{ref111} ZHOU X, WU J, ZAFARANI R. SAFE: Similarity-Aware Multi-Modal Fake News Detection[C]//Advances in Knowledge Discovery and Data Mining: 24th Pacific-Asia Conference, PAKDD 2020, Part II. Cham: Springer, 2020: 354-367. DOI: 10.1007/978-3-030-47436-2\_27.
+\bibitem{ref112} CHEN Y, LI D, ZHANG P, et al. Cross-modal Ambiguity Learning for Multimodal Fake News Detection[C]//Proceedings of the ACM Web Conference 2022. New York, NY, USA: ACM, 2022: 2897-2905. DOI: 10.1145/3485447.3511968.
+\bibitem{ref113} RASHKIN H, CHOI E, JANG J Y, et al. Truth of Varying Shades: Analyzing Language in Fake News and Political Fact-Checking[C]//Proceedings of the 2017 Conference on Empirical Methods in Natural Language Processing. Copenhagen, Denmark: Association for Computational Linguistics, 2017: 2931-2937. DOI: 10.18653/v1/D17-1317.
+\bibitem{ref114} AJAO O, BHOWMIK D, ZARGARI S. Fake News Identification on Twitter with Hybrid CNN and RNN Models[C]//Proceedings of the 9th International Conference on Social Media and Society (SMSociety '18). New York, NY, USA: ACM, 2018: 226-230. DOI: 10.1145/3217804.3217917.
+\bibitem{ref115} ZELLERS R, HOLTZMAN A, RASHKIN H, et al. Defending Against Neural Fake News[C]//Advances in Neural Information Processing Systems 32. Red Hook, NY, USA: Curran Associates, Inc., 2019: 9051-9062. \url{https://papers.nips.cc/paper/2019/hash/3e9f0fc9b2f89e043bc6233994dfcf76-Abstract.html}
+\bibitem{ref116} ZANNETTOU S, SIRIVIANOS M, BLACKBURN J, et al. The Web of False Information: Rumors, Fake News, Hoaxes, Clickbait, and Various Other Shenanigans[J]. Journal of Data and Information Quality, 2019, 11(3): 10:1-10:37. DOI: 10.1145/3309699.
+\bibitem{ref117} POWERS D M W. Evaluation: From Precision, Recall and F-Measure to ROC, Informedness, Markedness \& Correlation[J]. Journal of Machine Learning Technologies, 2011, 2(1): 37-63. \url{https://bioinfopublication.org/pages/articles.php?i=1\&id=BPJ0000274\&v=2}
+\bibitem{ref118} LIU S, DENG J, SUN Y, ZHAO X. TiBERT: Tibetan Pre-trained Language Model[C]//2022 IEEE International Conference on Systems, Man, and Cybernetics (SMC). Prague, Czech Republic: IEEE, 2022: 2956-2961. DOI: 10.1109/SMC53654.2022.9945074.
+\bibitem{ref119} THE UNICODE CONSORTIUM. The Unicode Standard, Version 16.0.0: Chapter 13, South and Central Asia-I[EB/OL]. (2024-09-10)[2026-07-14]. \url{https://www.unicode.org/versions/Unicode16.0.0/core-spec/chapter-13/}
+\bibitem{ref120} W3C. Tibetan Layout Requirements[EB/OL]. (2024-07-30)[2026-07-14]. \url{https://www.w3.org/TR/tlreq/}
+\bibitem{ref121} VASWANI A, SHAZEER N, PARMAR N, et al. Attention Is All You Need[C]//Advances in Neural Information Processing Systems 30. Red Hook, NY, USA: Curran Associates, Inc., 2017: 5998-6008. \url{https://papers.nips.cc/paper/7181-attention-is-all-you-need}
+\bibitem{ref122} JAIN S, WALLACE B C. Attention is not Explanation[C]//Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. Minneapolis, Minnesota: Association for Computational Linguistics, 2019: 3543-3556. DOI: 10.18653/v1/N19-1357.
+\bibitem{ref123} WIEGREFFE S, PINTER Y. Attention is not not Explanation[C]//Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing. Hong Kong, China: Association for Computational Linguistics, 2019: 11-20. DOI: 10.18653/v1/D19-1002.
+\bibitem{ref124} CORTES C, VAPNIK V. Support-Vector Networks[J]. Machine Learning, 1995, 20(3): 273-297. DOI: 10.1007/BF00994018.
+\bibitem{ref125} LECUN Y, BOTTOU L, BENGIO Y, et al. Gradient-Based Learning Applied to Document Recognition[J]. Proceedings of the IEEE, 1998, 86(11): 2278-2324. DOI: 10.1109/5.726791.
+\bibitem{ref126} KRIZHEVSKY A, SUTSKEVER I, HINTON G E. ImageNet Classification with Deep Convolutional Neural Networks[C]//Advances in Neural Information Processing Systems 25. Red Hook, NY, USA: Curran Associates, Inc., 2012: 1097-1105. \url{https://proceedings.neurips.cc/paper\_files/paper/2012/file/c399862d3b9d6b76c8436e924a68c45b-Paper.pdf}
+\bibitem{ref127} SRIVASTAVA N, HINTON G, KRIZHEVSKY A, et al. Dropout: A Simple Way to Prevent Neural Networks from Overfitting[J]. Journal of Machine Learning Research, 2014, 15(1): 1929-1958. \url{https://jmlr.org/papers/v15/srivastava14a.html}
+\bibitem{ref128} IOFFE S, SZEGEDY C. Batch Normalization: Accelerating Deep Network Training by Reducing Internal Covariate Shift[C]//Proceedings of the 32nd International Conference on Machine Learning. Proceedings of Machine Learning Research, 2015, 37: 448-456. \url{https://proceedings.mlr.press/v37/ioffe15.html}
+\bibitem{ref129} KINGMA D P, BA J. Adam: A Method for Stochastic Optimization[EB/OL]. arXiv:1412.6980, 2014[2026-04-11]. DOI: 10.48550/arXiv.1412.6980.
+\bibitem{ref130} LOSHCHILOV I, HUTTER F. Decoupled Weight Decay Regularization[C/OL]//International Conference on Learning Representations. New Orleans, LA, USA, 2019[2026-07-14]. \url{https://openreview.net/forum?id=Bkg6RiCqY7}
+\bibitem{ref131} BA J L, KIROS J R, HINTON G E. Layer Normalization[EB/OL]. arXiv:1607.06450, 2016[2026-04-11]. DOI: 10.48550/arXiv.1607.06450.
+\bibitem{ref132} TAN H, BANSAL M. LXMERT: Learning Cross-Modality Encoder Representations from Transformers[C]//Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP). Hong Kong, China: Association for Computational Linguistics, 2019: 5100-5111. DOI: 10.18653/v1/D19-1514.
+\bibitem{ref133} LI L H, YATSKAR M, YIN D, et al. VisualBERT: A Simple and Performant Baseline for Vision and Language[EB/OL]. arXiv:1908.03557, 2019[2026-04-11]. DOI: 10.48550/arXiv.1908.03557.
+\bibitem{ref134} SU W, ZHU X, CAO Y, et al. VL-BERT: Pre-training of Generic Visual-Linguistic Representations[C/OL]//International Conference on Learning Representations. Addis Ababa, Ethiopia, 2020[2026-04-11]. \url{https://openreview.net/forum?id=SygXPaEYvH}
+\bibitem{ref135} SABOUR S, FROSST N, HINTON G E. Dynamic Routing Between Capsules[C]//Advances in Neural Information Processing Systems 30. Red Hook, NY, USA: Curran Associates, Inc., 2017: 3856-3866. \url{https://papers.nips.cc/paper/2017/hash/2cad8fa47bbef282badbb8de5374b894-Abstract.html}
+\bibitem{ref136} HADSELL R, CHOPRA S, LECUN Y. Dimensionality Reduction by Learning an Invariant Mapping[C]//2006 IEEE Computer Society Conference on Computer Vision and Pattern Recognition. New York, NY, USA: IEEE, 2006: 1735-1742. DOI: 10.1109/CVPR.2006.100.
+\bibitem{ref137} HE K, FAN H, WU Y, et al. Momentum Contrast for Unsupervised Visual Representation Learning[C]//2020 IEEE/CVF Conference on Computer Vision and Pattern Recognition. Seattle, WA, USA: IEEE, 2020: 9726-9735. DOI: 10.1109/CVPR42600.2020.00975.
+\bibitem{ref138} GRILL J B, STRUB F, ALTCHÉ F, et al. Bootstrap Your Own Latent: A New Approach to Self-Supervised Learning[C]//Advances in Neural Information Processing Systems 33. Red Hook, NY, USA: Curran Associates, Inc., 2020: 21271-21284. \url{https://proceedings.neurips.cc/paper/2020/hash/f3ada80d5c4ee70142b17b8192b2958e-Abstract.html}
+\bibitem{ref139} CARON M, MISRA I, MAIRAL J, et al. Unsupervised Learning of Visual Features by Contrasting Cluster Assignments[C]//Advances in Neural Information Processing Systems 33. Red Hook, NY, USA: Curran Associates, Inc., 2020: 9912-9924. \url{https://proceedings.neurips.cc/paper/2020/hash/70feb62b69f16e0238f741fab228fec2-Abstract.html}
+\bibitem{ref140} CHEN T, KORNBLITH S, SWERSKY K, et al. Big Self-Supervised Models are Strong Semi-Supervised Learners[C]//Advances in Neural Information Processing Systems 33. Red Hook, NY, USA: Curran Associates, Inc., 2020: 22243-22255. \url{https://proceedings.neurips.cc/paper/2020/hash/fcbc95ccdd551da181207c0c1400c655-Abstract.html}
+\bibitem{ref141} TIAN Y, KRISHNAN D, ISOLA P. Contrastive Multiview Coding[C]//Proceedings of the 16th European Conference on Computer Vision. Cham: Springer, 2020: 776-794. DOI: 10.1007/978-3-030-58558-7\_46.
+\bibitem{ref142} CHUANG C Y, ROBINSON J, LIN Y C, et al. Debiased Contrastive Learning[C]//Advances in Neural Information Processing Systems 33. Red Hook, NY, USA: Curran Associates, Inc., 2020: 8765-8775. \url{https://proceedings.neurips.cc/paper/2020/hash/63c3ddcc7b23daa1e42dc41f9a44a873-Abstract.html}
+\bibitem{ref143} QU Z, MENG Y, MUHAMMAD G, et al. QMFND: A quantum multimodal fusion-based fake news detection model for social media[J]. Information Fusion, 2024, 104: 102172. DOI: 10.1016/j.inffus.2023.102172.
+\bibitem{ref144} LU J, BATRA D, PARIKH D, et al. ViLBERT: Pretraining Task-Agnostic Visiolinguistic Representations for Vision-and-Language Tasks[C]//Advances in Neural Information Processing Systems 32. Red Hook, NY, USA: Curran Associates, Inc., 2019: 13-23. \url{https://papers.neurips.cc/paper\_files/paper/2019/file/c74d97b01eae257e44aa9d5bade97baf-Paper.pdf}
+\bibitem{ref145} RADFORD A, KIM J W, HALLACY C, et al. Learning Transferable Visual Models From Natural Language Supervision[C]//Proceedings of the 38th International Conference on Machine Learning. Proceedings of Machine Learning Research, 2021, 139: 8748-8763. \url{https://proceedings.mlr.press/v139/radford21a.html}
+\bibitem{ref146} LI J, LI D, XIONG C, et al. BLIP: Bootstrapping Language-Image Pre-training for Unified Vision-Language Understanding and Generation[C]//Proceedings of the 39th International Conference on Machine Learning. Proceedings of Machine Learning Research, 2022, 162: 12888-12900. \url{https://proceedings.mlr.press/v162/li22n.html}
+\bibitem{ref147} LI J, LI D, SAVARESE S, et al. BLIP-2: Bootstrapping Language-Image Pre-training with Frozen Image Encoders and Large Language Models[C]//Proceedings of the 40th International Conference on Machine Learning. Proceedings of Machine Learning Research, 2023, 202: 19730-19742. \url{https://proceedings.mlr.press/v202/li23q.html}
+\bibitem{ref148} 全国人民代表大会常务委员会. 中华人民共和国个人信息保护法[Z/OL]. (2021-08-20)[2026-06-18]. \url{https://www.cac.gov.cn/2021-08/20/c\_1631050028355286.htm}
+\bibitem{ref149} 全国信息安全标准化技术委员会. 信息安全技术 个人信息去标识化指南: GB/T 37964-2019[S]. 北京: 中国标准出版社, 2019.
+\bibitem{ref150} NARAYANAN A, SHMATIKOV V. Robust De-anonymization of Large Sparse Datasets[C]//2008 IEEE Symposium on Security and Privacy. Oakland, CA, USA: IEEE, 2008: 111-125. DOI: 10.1109/SP.2008.33.
+\bibitem{ref151} 国家互联网信息办公室, 国家发展和改革委员会, 教育部, 科学技术部, 工业和信息化部, 公安部, 国家广播电视总局. 生成式人工智能服务管理暂行办法[Z/OL]. (2023-07-13)[2026-07-14]. \url{https://www.gov.cn/zhengce/zhengceku/202307/content\_6891752.htm}
+\bibitem{ref152} MITCHELL M, WU S, ZALDIVAR A, et al. Model Cards for Model Reporting[C]//Proceedings of the Conference on Fairness, Accountability, and Transparency. New York: ACM, 2019: 220-229. DOI: 10.1145/3287560.3287596.
+\bibitem{ref153} GEBRU T, MORGENSTERN J, VECCHIONE B, et al. Datasheets for Datasets[J]. Communications of the ACM, 2021, 64(12): 86-92. DOI: 10.1145/3458723.
+\bibitem{ref154} PUSHKARNA M, ZALDIVAR A, KJARTANSSON O. Data Cards: Purposeful and Transparent Dataset Documentation for Responsible AI[C]//Proceedings of the 2022 ACM Conference on Fairness, Accountability, and Transparency. New York: ACM, 2022: 1776-1826. DOI: 10.1145/3531146.3533231.
+\bibitem{ref155} BENDER E M, FRIEDMAN B. Data Statements for Natural Language Processing: Toward Mitigating System Bias and Enabling Better Science[J]. Transactions of the Association for Computational Linguistics, 2018, 6: 587-604. DOI: 10.1162/tacl\_a\_00041.
+\bibitem{ref156} HINTON G E, KRIZHEVSKY A, WANG S D. Transforming Auto-Encoders[C]//Artificial Neural Networks and Machine Learning - ICANN 2011. Berlin, Heidelberg: Springer, 2011: 44-51. DOI: 10.1007/978-3-642-21735-7\_6.
+\bibitem{ref157} SINGHAL S, SHAH R R, CHAKRABORTY T, et al. SpotFake: A Multi-modal Framework for Fake News Detection[C]//2019 IEEE Fifth International Conference on Multimedia Big Data (BigMM). Los Alamitos, CA, USA: IEEE, 2019: 39-47. DOI: 10.1109/BigMM.2019.00-44.
+\bibitem{ref158} JIN Z, CAO J, GUO H, et al. Multimodal Fusion with Recurrent Neural Networks for Rumor Detection on Microblogs[C]//Proceedings of the 25th ACM International Conference on Multimedia. Mountain View, CA, USA: ACM, 2017: 795-816. DOI: 10.1145/3123266.3123454.
+\bibitem{ref159} GOLDANI M H, MOMTAZI S, SAFABAKHSH R. Detecting Fake News with Capsule Neural Networks[J]. Applied Soft Computing, 2021, 101: 106991. DOI: 10.1016/j.asoc.2020.106991.
+\bibitem{ref160} PALANI B, ELANGO S, VISWANATHAN K V. CB-Fake: A Multimodal Deep Learning Framework for Automatic Fake News Detection Using Capsule Neural Network and BERT[J]. Multimedia Tools and Applications, 2022, 81(4): 5587-5620. DOI: 10.1007/s11042-021-11782-3.
+\bibitem{ref161} SUN C, MYERS A, VONDRICK C, et al. VideoBERT: A Joint Model for Video and Language Representation Learning[C]//2019 IEEE/CVF International Conference on Computer Vision. Seoul, Republic of Korea: IEEE, 2019: 7464-7473. DOI: 10.1109/ICCV.2019.00756.
+\bibitem{ref162} DOSOVITSKIY A, BEYER L, KOLESNIKOV A, et al. An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale[C/OL]//International Conference on Learning Representations. Virtual, 2021[2026-04-11]. \url{https://openreview.net/forum?id=YicbFdNTTy}
+\bibitem{ref163} HE K, ZHANG X, REN S, et al. Deep Residual Learning for Image Recognition[C]//Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition (CVPR). Las Vegas, NV, USA: IEEE, 2016: 770-778. DOI: 10.1109/CVPR.2016.90.
+\bibitem{ref164} TAN M, LE Q. EfficientNet: Rethinking Model Scaling for Convolutional Neural Networks[C]//Proceedings of the 36th International Conference on Machine Learning. Proceedings of Machine Learning Research, 2019, 97: 6105-6114. \url{https://proceedings.mlr.press/v97/tan19a.html}
+\bibitem{ref165} ATANASOVA P, SIMONSEN J G, LIOMA C, et al. Generating Fact Checking Explanations[C]//Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics. Online: Association for Computational Linguistics, 2020: 7352-7364. DOI: 10.18653/v1/2020.acl-main.656.
+\bibitem{ref166} THORNE J, VLACHOS A. Automated Fact Checking: Task Formulations, Methods and Future Directions[C]//Proceedings of the 27th International Conference on Computational Linguistics. Santa Fe, New Mexico, USA: Association for Computational Linguistics, 2018: 3346-3359. \url{https://aclanthology.org/C18-1283/}
+\bibitem{ref167} AI W, TAN Y, SHOU Y, et al. The Paradigm Shift: A Comprehensive Survey on Large Vision Language Models for Multimodal Fake News Detection[EB/OL]. arXiv:2601.15316, 2026[2026-06-21]. \url{https://arxiv.org/abs/2601.15316}
+\bibitem{ref168} ZHOU W, YING Z, MENG C, et al. DIVER: Dynamic Iterative Visual Evidence Reasoning for Multimodal Fake News Detection[EB/OL]. arXiv:2601.07178, 2026[2026-06-21]. \url{https://arxiv.org/abs/2601.07178}
+\bibitem{ref169} YU L, LI F, YU L, et al. A novel Chinese-Tibetan mixed-language rumor detector with multi-extractor representations[J]. Computer Speech \& Language, 2024, 87: 101625. DOI: 10.1016/j.csl.2024.101625.
+\bibitem{ref170} YOU Y, CHEN T, SUI Y, et al. Graph Contrastive Learning with Augmentations[C]//Advances in Neural Information Processing Systems 33. Red Hook, NY, USA: Curran Associates, Inc., 2020: 5812-5823. \url{https://proceedings.neurips.cc/paper\_files/paper/2020/file/3fe230348e9a12c13120749e3f9fa4cd-Paper.pdf}
+\bibitem{ref171} CHEN T, KORNBLITH S, NOROUZI M, et al. A Simple Framework for Contrastive Learning of Visual Representations[C]//Proceedings of the 37th International Conference on Machine Learning. Proceedings of Machine Learning Research, 2020, 119: 1597-1607. \url{https://proceedings.mlr.press/v119/chen20j/chen20j.pdf}
+\bibitem{ref172} XIA J, WU L, CHEN J, et al. SimGRACE: a simple framework for graph contrastive learning without data augmentation[C]//Proceedings of the ACM Web Conference 2022. New York: ACM, 2022: 1070-1079.
+\bibitem{ref173} XIE K, WANG S. A Survey on False Information Detection: From A Perspective of Propagation on Social Networks[EB/OL]. arXiv:2506.18052, 2025[2026-06-21]. \url{https://arxiv.org/abs/2506.18052}
+\bibitem{ref174} WEI L, HU D, ZHOU W, et al. Towards Propagation Uncertainty: Edge-enhanced Bayesian Graph Convolutional Networks for Rumor Detection[C]//Proceedings of the 59th Annual Meeting of the Association for Computational Linguistics and the 11th International Joint Conference on Natural Language Processing (Volume 1: Long Papers). Online: Association for Computational Linguistics, 2021: 3845-3854. DOI: 10.18653/v1/2021.acl-long.297.
+\bibitem{ref175} FENG W, LI Y, LI B, et al. BiMGCL: Rumor Detection via Bi-directional Multi-level Graph Contrastive Learning[J]. PeerJ Computer Science, 2023, 9: e1659. DOI: 10.7717/peerj-cs.1659.
+\bibitem{ref176} 周雪妍. 在线社会网络关键用户挖掘方法研究[D]. 哈尔滨: 哈尔滨工程大学, 2016.
+\bibitem{ref177} SHU K, CUI L, WANG S, et al. dEFEND: Explainable Fake News Detection[C]//Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery \& Data Mining. Anchorage, AK, USA: ACM, 2019: 395-405. DOI: 10.1145/3292500.3330935.
+\bibitem{ref178} GUO C, PLEISS G, SUN Y, WEINBERGER K Q. On Calibration of Modern Neural Networks[C]//Proceedings of the 34th International Conference on Machine Learning. PMLR, 2017, 70: 1321-1330.
+\bibitem{ref179} RIBEIRO M T, SINGH S, GUESTRIN C. "Why Should I Trust You?": Explaining the Predictions of Any Classifier[C]//Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining. New York: ACM, 2016: 1135-1144. DOI: 10.1145/2939672.2939778.
+\bibitem{ref180} WANG S Y, WANG O, ZHANG R, et al. CNN-Generated Images Are Surprisingly Easy to Spot... for Now[C]//Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition. Seattle, WA, USA: IEEE/CVF, 2020: 8695-8704. \url{https://openaccess.thecvf.com/content\_CVPR\_2020/html/Wang\_CNN-Generated\_Images\_Are\_Surprisingly\_Easy\_to\_Spot...\_for\_Now\_CVPR\_2020\_paper.html}
+\bibitem{ref181} SILVA A, LUO L, KARUNASEKERA S, et al. Embracing Domain Differences in Fake News: Cross-domain Fake News Detection using Multi-modal Data[C]//Proceedings of the AAAI Conference on Artificial Intelligence. 2021, 35(1): 557-565. DOI: 10.1609/aaai.v35i1.16134.
+\bibitem{ref182} OVADIA Y, FERTIG E, REN J, et al. Can You Trust Your Model's Uncertainty? Evaluating Predictive Uncertainty Under Dataset Shift[C]//Advances in Neural Information Processing Systems 32. Red Hook, NY: Curran Associates, Inc., 2019: 13991-14002.
+\bibitem{ref183} GANIN Y, USTINOVA E, AJAKAN H, et al. Domain-Adversarial Training of Neural Networks[J]. Journal of Machine Learning Research, 2016, 17(59): 1-35.
+\bibitem{ref184} WESTERLUND M. The Emergence of Deepfake Technology: A Review[J]. Technology Innovation Management Review, 2019, 9(11): 40-53. DOI: 10.22215/timreview/1282.
+\bibitem{ref185} COZZOLINO D, POGGI G, VERDOLIVA L. Recasting Residual-based Local Descriptors as Convolutional Neural Networks: An Application to Image Forgery Detection[C]//Proceedings of the 5th ACM Workshop on Information Hiding and Multimedia Security (IH\&MMSec 2017). Philadelphia, PA, USA: ACM, 2017: 159-164. DOI: 10.1145/3082031.3083247.
+\bibitem{ref186} ALY R, GUO Z, SCHLICHTKRULL M S, et al. FEVEROUS: Fact Extraction and VERification Over Unstructured and Structured Information[C/OL]//Proceedings of the Neural Information Processing Systems Track on Datasets and Benchmarks. 2021, 1[2026-07-14]. \url{https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/68d30a9594728bc39aa24be94b319d21-Abstract-round1.html}
+\bibitem{ref187} AUGENSTEIN I, LIOMA C, WANG D, et al. MultiFC: A Real-World Multi-Domain Dataset for Evidence-Based Fact Checking of Claims[C]//Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP). Hong Kong, China: Association for Computational Linguistics, 2019: 4685-4697. DOI: 10.18653/v1/D19-1475.
+\bibitem{ref188} BOVET A, MAKSE H A. Influence of Fake News in Twitter during the 2016 US Presidential Election[J]. Nature Communications, 2019, 10(1): 7. DOI: 10.1038/s41467-018-07761-2.
+\end{thebibliography}
+
+\chapter*{作者简介}\addcontentsline{toc}{chapter}{作者简介}
+（本部分为东南大学博士学位论文必备要素，请作者据实填写；用于盲审送审的版本须隐去作者姓名、导师姓名，并注明本人为第几作者。）
+
+\textbf{一、基本情况}
+
+李鹏，【性别】，【籍贯或出生地】，【出生年月】。
+
+\textbf{二、学习与工作简历}
+
+【起止年月】，于【本科毕业学校、院系、专业】获学士学位；
+
+【起止年月】，于【硕士毕业学校、院系、专业】获硕士学位；
+
+【起止年月】，毕业于东南大学（信息学院）攻读博士学位，专业名称为电子与信息（领域）。
+
+\textbf{三、攻读博士学位期间课程学习情况}
+
+共修读学位课程【　】门，累计【　】学分，其中学位课程【　】学分。（亦可补充各科总平均成绩情况。）
+
+\textbf{四、参加的研究课题}
+
+【课题名称、课题类别（国家级／省部级／横向协作／子课题等）、研究时段、本人承担的任务及完成情况】。
+
+\textbf{五、攻读博士学位期间取得的学术成果}
+
+（学术论文按参考文献著录格式并依时间顺序排列，列出全部作者姓名；本清单所列内容须经导师签字认可。）
+
+已发表／录用学术论文：
+
+{[}1{]} 【作者. 题名{[}J{]}. 刊名, 出版年, 卷(期): 起止页码.】
+
+{[}2{]} 【\ldots\ldots】
+
+其他学术成果（发明专利、软件著作权、科技获奖、参与标准等）：
+
+{[}1{]} 【\ldots\ldots】

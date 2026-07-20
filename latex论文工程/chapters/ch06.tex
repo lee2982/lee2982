@@ -1,0 +1,464 @@
+\chapter{基于多维用户行为的可疑传播者辨识与源头候选排序模型}\label{ux7b2cux516dux7ae0-ux57faux4e8eux591aux7ef4ux7528ux6237ux884cux4e3aux7684ux53efux7591ux4f20ux64adux8005ux8fa8ux8bc6ux4e0eux6e90ux5934ux5019ux9009ux6392ux5e8fux6a21ux578b}
+
+本章把用户侧研究分为两个任务。可疑传播者辨识考察观察窗口内的行为和社交特征是否呈现高风险模式；源头候选排序则在具体事件和当时可见的候选集合中安排人工复核顺序。两者分别对应分类与排序，标签、损失和指标不能混用。排序分数只表示候选优先级，不等于源头概率，更不能在真实源头不可见时推出唯一结论。
+
+\section{引言}\label{ux5f15ux8a00-2}
+
+\subsection{研究动机}\label{ux7814ux7a76ux52a8ux673a-1}
+
+内容和结构模型分别回答``表达是否可疑''和``传播形态是否异常''，但治理环节还需要知道哪些公开可见账号值得先复核。用户画像与行为有时早于完整传播级联形成\upcite{ref75,ref76,ref78,ref79,ref82}，也可能因平台差异产生误判。本章因此关注三件事：谁表现出可疑传播模式，这种判断依据什么，以及结果如何进入事件级候选排序。
+
+用户模型需要处理静态画像、动态行为与社交关系三种不同尺度的特征，并给出可拆解的分数。同时，用户级输出还要通过固定规则映射到事件候选集合；缺少这一步，分类精度无法自然转化为溯源证据。
+
+TMUFD使用Transformer编码行为序列，结合属性交互和层次化融合表示用户，再分别输出可疑传播者概率与源头候选得分。两个输出共享用户表示，但评价口径和责任含义保持分离。
+
+与只判断账号是否异常的方法相比，TMUFD更重视``用户证据如何被人工复核''。这使得画像、时间和结构线索可以回溯到候选得分，而不是停留在黑箱分类结果。
+
+\subsection{技术挑战}\label{ux6280ux672fux6311ux6218}
+
+模型设计受到三类实际问题约束。
+
+其一是特征异构。注册时长、发帖节律和网络中心性分别属于静态、时序和图结构变量，直接拼接可能让尺度较大或更密集的特征主导表示。
+
+其二是行为随时间变化。聚合统计会掩盖突发高频、间歇重复和跨事件迁移，因此动态序列需要保留时间顺序和观察窗口。
+
+其三是语境偏差。文化、宗教、平台社群与线下关系会影响正常互动方式，通用异常模式可能把正常聚集误判为风险。用户侧输出因而必须保留不确定性，并接受人工复核。
+
+\subsection{关键用户挖掘思想与候选排序任务衔接}\label{ux5173ux952eux7528ux6237ux6316ux6398ux601dux60f3ux4e0eux5019ux9009ux6392ux5e8fux4efbux52a1ux8854ux63a5}
+
+关键用户挖掘通常依据影响力、中心性、社团桥接和扩散控制能力识别重要节点\upcite{ref176}。把这一思路用于源头分析时，需要区分``放大者''和``首发者''：高影响力账号可能只是二次传播，早期低影响力节点也可能更接近可见起点。
+
+TMUFD据此把问题改写为候选排序。可疑度来自静态画像、动态行为和社交结构，源头相关性还参考时间先后、路径位置和内容风险。分数可以分解并回溯，但它只在候选集合和观测截止时间内成立。
+
+\subsection{本章贡献}\label{ux672cux7ae0ux8d21ux732e}
+
+本章围绕可疑传播者辨识和源头候选排序，给出以下三项设计。
+
+（1）分别编码静态画像、动态行为和社交结构，再形成共享的用户表示。三类特征是否互补，由去维度消融和错误样本分析判断。
+
+（2）采用两层注意力融合：先组织用户内在行为，再与网络位置结合。注意力权重只作为解释线索，不直接等同于因果贡献。
+
+（3）为分类和排序设置独立输出。分类分数用于识别可疑传播模式，候选得分用于安排事件级人工复核顺序。
+
+本章的主要变化不在于重新命名三类通用用户特征，而在任务边界。异常账号识别与责任认定被明确分开；候选得分由可疑概率、早期性、路径接近度和中心性证据组成，可逐项回溯；source-invisible事件单列报告，不在候选集遗漏真实源头时制造确定性。
+
+\section{双任务定义与模型总体框架}\label{ux53ccux4efbux52a1ux5b9aux4e49ux4e0eux6a21ux578bux603bux4f53ux6846ux67b6}
+
+TMUFD 模型的总体框架如图 6-1 所示。模型将用户特征分解为静态画像、动态行为和社交结构三个维度，分别编码后通过层次化注意力网络融合，最终将融合表示用于可疑传播者辨识与源头候选排序。该设计与利用社交上下文、用户画像及用户偏好提升虚假信息检测性能的研究思路具有一致性\upcite{ref3,ref74,ref75}。
+
+多维特征提取模块：此模块负责从原始数据中提取用户的三维特征。其中特征选择不仅参考用户画像研究，也参考了面向数据采集、追踪与可视化的系统性工作，以保证后续候选排序任务具备可落地的数据基础\upcite{ref75,ref85}。
+
+维度独立编码模块：该模块包含三个并行的编码器，分别用于处理上述的三维异构特征。该设计旨在避免不同来源证据在浅层即相互干扰，同时保留社交上下文和外部知识对用户侧判别的补充作用\upcite{ref3,ref59}。
+
+\includegraphics[width=6.04653in,height=3.40117in,max width=\linewidth]{figures/media/image42.png}
+
+图 6-1 TMUFD 模型总体框架图
+
+图6-1展示TMUFD模型的总体框架，说明静态画像、动态行为和社交结构如何分别编码，并经层次化注意力融合为用户可信度表示。该图同时对应传播者检测概率和候选排序得分，强调用户侧证据用于候选优先级和人工复核线索，而非现实责任认定。
+
+\includegraphics[width=5.59861in,height=3.14922in,max width=\linewidth]{figures/media/image43.png}
+
+图 6-2 用户时序行为与社交结构证据示意图
+
+图6-2把动态时间线、社交邻域与可解释用户行为签名对应起来，用于说明不同证据如何进入用户表示；图中权重仅为示意，实际数值以训练日志为准。
+
+层次化注意力融合模块：这是模型的核心，通过一个两阶段的注意力机制来融合三维特征。类似的偏好感知与多源交互建模既有文献指出，用户侧证据只有在融合阶段被显式建模，才能更稳定地服务于真假判别与传播者识别\upcite{ref74}。
+
+下游任务应用模块：将最终的用户表示向量用于分类和排序任务。之所以同时设置检测与候选排序两个输出，一方面是为了识别异常传播者，另一方面也是为了回应以 Botometer 为代表的社交机器人识别、议题操控与证据链辅助说明等治理需求\upcite{ref6,ref78,ref79,ref80,ref81}。
+
+\section{多维特征提取与编码}\label{ux591aux7ef4ux7279ux5f81ux63d0ux53d6ux4e0eux7f16ux7801}
+
+\subsection{静态画像特征（Static Profile Features）}\label{ux9759ux6001ux753bux50cfux7279ux5f81static-profile-features}
+
+静态画像特征用于描述用户基本属性，是一组相对稳定的数据。本文提取账户注册时长、粉丝数、关注数、粉丝/关注比、简介长度以及是否官方认证等特征，并在归一化后拼接为特征向量。随后，通过包含激活函数的两层多层感知机（MLP）对其进行编码，得到静态特征表示：
+
+\(\mathbf{s}_{i} = {MLP}_{p}\left( \mathbf{x}_{i}^{profile} \right)\) （6-1）
+
+式（6-3）中，输入项表示用户静态画像特征，多层感知机表示静态画像编码器，输出项表示静态特征表示。
+
+\subsection{动态行为特征（Dynamic Temporal Features）}\label{ux52a8ux6001ux884cux4e3aux7279ux5f81dynamic-temporal-features}
+
+动态行为特征用于刻画用户行为随时间变化的模式。本文采集用户在给定时间窗口内的行为序列。对于序列中的每一个时间步，提取发帖类型（原创/转发）、是否包含 URL、情感极性以及与上一条帖子的时间间隔等特征，进而将每个用户表示为行为序列，其中：
+
+\(\mathbf{B}_{i} = \left( \mathbf{b}_{i,1},\mathbf{b}_{i,2},\ldots,\mathbf{b}_{i,T} \right)\) （6-2）
+
+本文采用基于 Transformer 的编码器处理该序列。Transformer 的自注意力机制能够捕捉行为序列中的长距离依赖关系，其核心为缩放点积注意力（Scaled Dot-Product Attention）：
+
+\(Attention(Q,K,V) = softmax\left( \frac{QK^{\top}}{\sqrt{d_{k}}} \right)V\) （6-3）
+
+在行为序列编码中，查询、键和值均由用户时间序列特征经线性投影得到，缩放维度采用单头注意力的键向量维度。该定义与式（2-7）保持一致，避免同一缩放点积注意力在不同章节出现不同口径。
+
+编码器通过多头自注意力机制和前馈神经网络对输入序列进行变换，最终输出整个序列的聚合表示\(\mathbf{h}_{t} \in \mathbb{R}^{d_{model}}\)：
+
+\(\mathbf{b}_{i} = Pooling\left( TransformerEncoder\left( \mathbf{B}_{i} \right) \right)\) （6-4）
+
+\subsection{社交结构特征（Social Structure Features）}\label{ux793eux4ea4ux7ed3ux6784ux7279ux5f81social-structure-features}
+
+社交结构特征旨在量化用户在社交网络中的影响力与角色。本文先构建大规模用户社交关系图，其中节点表示用户，边 \emph{e\textsubscript{ij}} 表示关注关系；随后采用图卷积网络（GCN）在该图上训练。GCN 通过聚合邻居节点信息更新节点表示，其第 l 层传播规则可表示为：
+
+\(\mathbf{R}^{(l + 1)} = \sigma\left( \mathbf{D}^{- \frac{1}{2}}\mathbf{A}\mathbf{D}^{- \frac{1}{2}}\mathbf{R}^{(l)}\mathbf{W}^{(l)} \right)\) （6-5）
+
+其中，A 为加入自环的邻接矩阵，D 为度矩阵，\emph{R\textsuperscript{(l)}} 为第 l 层节点表示，\emph{W\textsuperscript{(l)}} 为可学习权重，sigma 为非线性激活函数。通过叠加多层 GCN，每个用户最终学习到能够编码其高阶邻域结构的社交结构表示 \emph{r\textsubscript{i}}。
+
+\section{层次化注意力融合机制：理论依据与实现细节}\label{ux5c42ux6b21ux5316ux6ce8ux610fux529bux878dux5408ux673aux5236ux7406ux8bbaux4f9dux636eux4e0eux5b9eux73b0ux7ec6ux8282}
+
+TMUFD的层次化融合先分别得到静态画像、动态行为和社交结构表示，再按式（6-5）至式（6-7）计算各层注意力权重与融合表示。静态画像侧重账号注册、简介和历史稳定特征，动态行为侧重发布时间间隔、转发节奏和内容重复度，社交结构侧重邻域密度、桥接位置和社群角色。该分层结构用于区分``短期异常活跃''\,``长期画像异常''和``结构位置异常''三类风险来源。
+
+在候选排序阶段，候选得分的唯一规范定义见第6.5.2节式（6-10）。该式联合传播者检测概率、相对早期性、关键路径接近度以及事件传播子图中的中心性或桥接性，所有权重均在验证集上确定并在测试集固定。该得分只用于安排人工复核优先级；当真实源头不在可观测候选集合内时，样本进入source-invisible分析，而不纳入Top-K统计结论。
+
+TMUFD 的核心创新之一在于其层次化注意力融合机制。该机制通过两个阶段逐步整合异构用户特征，以实现对用户行为模式的结构化建模。下面结合公式（6-5）与公式（6-6），对两个融合阶段的理论依据与实现过程作进一步说明。
+
+\subsection{阶段一：内在行为融合（Intrinsic Behavior Fusion）}\label{ux9636ux6bb5ux4e00ux5185ux5728ux884cux4e3aux878dux5408intrinsic-behavior-fusion}
+
+理论依据：
+
+本文认为，用户静态画像 \emph{s\textsubscript{i}}（Static Profile）与动态行为序列 \emph{b\textsubscript{i}}（Dynamic Behavior）共同定义其内在行为模式。二者并非彼此孤立，而是相互关联、互为补充：静态画像刻画用户相对稳定的属性，动态行为反映其近期活动方式。
+
+例如，一个注册时间短、粉丝数少的静态画像，如果结合了短时间内高频发布相似内容的动态行为，那么该用户是协同操纵账号或机器人的可能性就远高于一个注册时间长、认证为官方机构且具有同样动态行为的用户。由此，融合目标是让模型根据动态行为 \emph{b\textsubscript{i}}，有选择性地关注静态画像 \emph{s\textsubscript{i}} 中与当前行为最相关的方面，形成更具判别力的内在行为表示 \emph{h\textsubscript{i}}\textsuperscript{int}。
+
+实现细节：
+
+该阶段通过自注意力模块实现。输入为静态特征表示 \emph{s\textsubscript{i}} 和动态行为表示 \emph{b\textsubscript{i}}，计算过程如下：
+
+\(h_{i}^{int} = Attention\left( Q = b_{i},\ K = \left\lbrack s_{i};b_{i} \right\rbrack,\ V = \left\lbrack s_{i};b_{i} \right\rbrack \right)\) （6-6）
+
+式（6-6）将静态画像表示与动态行为表示映射到联合键值空间，使模型能够在当前行为模式下选择更相关的静态画像线索。
+
+Query（Q）：以动态行为特征 \emph{b\textsubscript{i}} 作为查询向量，用于判断在给定当前行为模式时，静态画像 \emph{s\textsubscript{i}} 中哪些方面更值得关注。
+
+Key（K）：键向量由静态特征 \emph{s\textsubscript{i}} 与动态特征 \emph{b\textsubscript{i}} 拼接或组合而成，注意力分数衡量当前行为与各项属性之间的关联强度。
+
+Value（V）：值向量与键向量对应，同样由 \emph{s\textsubscript{i}} 与 \emph{b\textsubscript{i}} 构成，并由注意力权重进行加权聚合。
+
+输出（\emph{h\textsubscript{i}}\textsuperscript{int}）：最终得到的向量是上下文感知的行为表示。该表示不再是孤立的行为特征，而是融合相关静态画像信息后的内在行为表示。
+
+\subsection{阶段二：社会角色融合（Social Role Fusion）}\label{ux9636ux6bb5ux4e8cux793eux4f1aux89d2ux8272ux878dux5408social-role-fusion}
+
+理论依据：
+
+在获得用户的内在行为表示 \emph{h\textsubscript{i}}\textsuperscript{int} 之后，还需要将其置于社交环境中加以考察。用户的社会角色由其在社交网络中的结构位置 \emph{r\textsubscript{i}} 所刻画，是评估行为风险的重要调节因素。
+
+相同的行为模式在不同网络位置上可能产生不同传播影响。边缘节点的短时高频发帖未必扩散很远，桥接多个社群的节点却可能放大同类内容。模型据此把内在行为与结构位置分开编码，再学习二者的组合；所得风险分数反映给定观察窗内的传播条件，不是对用户动机或身份的判断。
+
+实现细节：
+
+在源头候选排序中，候选用户的综合得分统一采用第6.5.2节式（6-10）定义，由用户可疑度、相对早期性、关键传播路径接近度与局部拓扑中心性加权构成，权重在验证集上确定。候选用户发布内容与核心叙事的一致程度不进入式（6-10）的得分计算，仅作为证据链解释材料供人工复核参考。该形式化表达明确源头候选排序并非单一用户分类任务，而是用户、时间、路径与结构证据共同约束下的排序任务。
+
+这一排序框架也便于开展可解释评估。除 Top-1、Top-3 和 Top-5 准确率外，可进一步报告 MRR、平均命中深度、早期窗口命中率以及不同候选类型的错误归因比例。当模型把高影响力二次传播者误判为源头时，应检查 \emph{R}\textsubscript{time} 与 \emph{R}\textsubscript{path} 是否被弱化；当模型把普通早期转发者误判为源头时，应检查 \emph{R}\textsubscript{user} 与 \emph{R}\textsubscript{content} 是否提供了足够反证。通过这种误差归因，用户维度模型能够从``异常账号识别''提升为``候选排序解释''工具。
+
+该阶段同样采用注意力机制，但输入的查询向量变为了上一阶段的输出。
+
+\(h_{i}^{usr} = Attention\left( Q = h_{i}^{int},\ K = \left\lbrack h_{i}^{int};r_{i} \right\rbrack,\ V = \left\lbrack h_{i}^{int};r_{i} \right\rbrack \right)\) （6-7）
+
+式（6-7）将内在行为表示与用户在社交关系图中的结构表示映射到联合键值空间，用于判断社会网络角色是否放大或削弱用户行为风险。
+
+Query（Q）：以内在行为表示 \emph{h\textsubscript{i}}\textsuperscript{int} 作为查询向量。其对应的问题是：对于具有特定内在行为模式的用户，其社会网络角色 \emph{r\textsubscript{i}} 在多大程度上会放大或削弱该行为模式的潜在影响？
+
+Key（K）：键向量由内在行为表示 \emph{h\textsubscript{i}}\textsuperscript{int} 和社交结构特征 \emph{r\textsubscript{i}} 构成。
+
+Value（V）：值向量同样由 \emph{h\textsubscript{i}}\textsuperscript{int} 和 \emph{r\textsubscript{i}} 构成。
+
+输出（\emph{h\textsubscript{i}}\textsuperscript{usr}）：最终输出向量 \emph{h\textsubscript{i}}\textsuperscript{usr} 是深度融合用户静态属性、动态行为和社交结构三维信息的综合用户表示，为下游检测和候选排序任务提供统一输入。
+
+通过这种层次化设计，TMUFD 模型模拟了一个由个体行为到社会角色的递进认知过程，使特征融合不再停留于数学层面的简单拼接，而呈现出更清晰的逻辑层次与可解释性。
+
+\section{双任务输出：可疑传播者辨识与源头候选排序}\label{ux53ccux4efbux52a1ux8f93ux51faux53efux7591ux4f20ux64adux8005ux8fa8ux8bc6ux4e0eux6e90ux5934ux5019ux9009ux6392ux5e8f}
+
+\subsection{可疑传播者辨识}\label{ux53efux7591ux4f20ux64adux8005ux8fa8ux8bc6}
+
+对于检测任务，本文将最终用户表示向量 \emph{h\textsubscript{i}}\textsuperscript{usr} 输入全连接层与 Softmax 激活函数，以执行二元分类。用户被判定为可疑传播者（malicious spreader）的概率为：
+
+\(p_{i} = P\left( y_{i} = 1 \mid u_{i} \right) = \left\lbrack softmax\left( W_{o}h_{i}^{usr} + b_{o} \right) \right\rbrack_{1}\) （6-8）
+
+式（6-8）右端的下标1表示二分类Softmax输出中对应``可疑传播者''类别的概率分量；若实现采用Sigmoid输出，则可等价理解为正类后验概率。
+
+模型的训练目标是最小化所有训练样本的交叉熵损失（Cross-Entropy Loss）：
+
+\(L_{ce} = - \frac{1}{N}\sum_{i = 1}^{N}\left\lbrack y_{i}\log p_{i} + \left( 1 - y_{i} \right)\log\left( 1 - p_{i} \right) \right\rbrack\) （6-9）
+
+\subsection{源头候选排序（人工复核优先级）}\label{ux6e90ux5934ux5019ux9009ux6392ux5e8fux4ebaux5de5ux590dux6838ux4f18ux5148ux7ea7}
+
+Top-K命中率（Recall@K）定义为可观测标注源头是否出现在模型给出的前K个候选节点中。本文主表采用单一可观测源头事件作为评价单位，因此Top-K Accuracy与Recall@K在该协议下数学等价；多源头事件、源头不可见事件和候选集为空的事件应从主表中剔除或单独报告覆盖率。
+
+对于标注源头不可见或多源头难以唯一确认的事件，排序指标不计入主表Top-K/MRR，而在覆盖率分析中单列。完整结果报告应同步报告候选集规模、源头可见事件比例与MRR；在这些统计证据材料未完备前，TMUFD结论限定为``在源头可见事件中可将真实源头前置''，不写成全量场景下的候选排序有效性。
+
+需要强调的是，本文所称``溯源技术''不是在法律或现实治理意义上直接判定责任主体，而是在可观测传播链和匿名化用户行为证据条件下，对可疑源头候选进行 Top-K 排序。该排序结果用于缩小人工复核范围和提示证据优先级，其置信度受传播链完整性、用户特征可见性和跨平台证据可追溯性共同约束。
+
+同时，本文正视``排序天然具有指向性''所带来的伦理张力：Top-K候选名单在实际舆情治理场景中，存在被下游使用者直接当作责任认定依据的误用风险。为在技术与流程层面可操作地降低该风险，本文设置五项防误用约束：第一，排序输出始终以候选集合形式呈现，不给出唯一源头结论；第二，每个候选附带式（6-10）的得分分解与对应证据链接，使复核人员能够逐项检验并推翻排序结果；第三，源头不可见事件不进入Top-K统计，防止在证据不足时输出高置信假象；第四，受控可用性协议、审计日志和用途限定条款约束数据与结果的下游使用（见第3.10节）；第五，模型文档明确声明输出仅构成人工复核优先级建议，不具有责任认定效力。相关伦理边界在第3.9节与第8.4节进一步系统讨论。
+
+对于候选排序任务，本文并不把传播链视为完全可观测的理想结构，而是结合TMUFD输出的用户可疑度、节点时序位置、局部拓扑中心性和关键路径证据构建候选评分。模型先为传播链上的每个用户生成可疑度，再按式（6-10）联合时序、路径和中心性证据形成源头候选得分。
+
+\(S_{u} = \alpha p_{u} + \gamma_{1}R_{time}(u) + \gamma_{2}R_{path}(u) + \gamma_{3}R_{cent}(u)\) （6-10）
+
+式（6-10）的四类输入依次表示用户正类后验概率、在传播链中的早期介入程度、与关键传播路径的接近程度以及局部拓扑中心性；相应非负权重在验证集上确定。该定义使候选排序结果成为人工复核优先级线索，而不是现实责任主体的直接判定。
+
+当传播链存在缺边时，候选排序只在当前可观测子图和候选集合内计算。若系统调用经第五章验证的边推断结果，应同时保留推断边置信度、时间约束和来源标记，并把推断边作为不确定证据而非真实传播事实。缺少断链专项实验时，本章不声称能够恢复局部传播路径，只报告源头可见事件中的候选排序结果及其覆盖率。
+
+为说明用户级表示如何进入候选排序流程，图 6-3 展示了基于动态图神经网络的区域舆情候选排序分析示意。该流程以 TMUFD 输出的用户表示 \emph{h\textsubscript{i}}\textsuperscript{usr} 与可疑度分数为基础，结合节点时序位置、局部拓扑中心性和关键路径信息，对候选源头进行排序。
+
+由图 6-3 可见，模型从动态子图提取、时序图编码到源头预测、关键路径生成与评价指标输出形成了完整流程，体现了关键节点识别、时间优先约束与路径重构在不完整传播链条件下的协同作用。
+
+\includegraphics[width=6.04653in,height=3.40117in,max width=\linewidth]{figures/media/image44.png}
+
+图 6-3 源头候选排序与人工复核审计示意图
+
+图6-3展示从可观测传播子图、候选相关度排序到Top-K人工复核卡的完整路径。候选得分只表示证据约束下的复核优先级；图中的示意分值不作为实测数据，也不构成现实责任认定。
+
+\section{算法伪代码}\label{ux7b97ux6cd5ux4f2aux4ee3ux7801}
+
+为更清晰地描述 TMUFD 的完整工作流程，本文以伪代码形式给出其核心算法。
+
+算法 6-1 TMUFD 模型训练与推理算法
+
+算法6-1概括 TMUFD 的训练与推理流程，展示如何从用户画像、行为序列和社交关系中生成用户表示，并完成传播者检测和源头候选排序。
+
+输入：用户集合 U、社交关系图 Gu、静态画像特征 Xs、动态行为序列 Xt、社交结构特征 Xg、用户标签 y 与事件候选集合 Ce；输出：用户可疑性结果及事件内候选有序列表 πe。
+
+1. 对每个用户 u∈U，使用多层感知机编码静态画像特征，得到 \emph{h\textsubscript{u}\textsuperscript{s}}。
+
+2. 使用第6.3.2节定义的时序编码函数 ft 编码用户行为序列，得到动态行为表示 hut。
+
+3. 使用第6.3.3节定义的图编码函数 fg 在社交关系图 Gu 上聚合当前观测窗口内的邻域信息，得到结构表示 hug。
+
+4. 第一阶段注意力融合 \emph{h\textsubscript{u}\textsuperscript{s}} 与 \emph{h\textsubscript{u}\textsuperscript{t}}，得到内在行为表示 \emph{h\textsubscript{u}}\textsuperscript{st}。
+
+5. 第二阶段注意力融合 \emph{h\textsubscript{u}}\textsuperscript{st} 与 \emph{h\textsubscript{u}\textsuperscript{g}}，得到最终用户表示 \emph{h\textsubscript{u}}\textsuperscript{usr}。
+
+6. 按式（6-8）计算可疑传播者的正类后验概率，并以交叉熵损失训练模型。
+
+7. 对事件 e 的可见候选集合 Ce，按已定义的候选得分函数计算排序依据，并输出有序列表 πe；得分函数的具体组成与权重须与真实推理代码一致。
+
+8. 按 Su 从高到低生成 Top-K 源头候选列表 R，输出给人工复核模块。
+
+该算法将传播者检测与源头候选排序统一在同一用户表示空间中，同时保留了``候选排序而非责任判定''的应用边界。
+
+\section{实验设置与结果分析}\label{ux5b9eux9a8cux8bbeux7f6eux4e0eux7ed3ux679cux5206ux6790}
+
+为验证 TMUFD 模型在可疑传播者辨识与源头候选排序任务中的有效性，本节在统一评价指标与训练协议下，对数据集、基线模型、对比结果和消融结果进行系统分析。
+
+\subsection{数据集}\label{ux6570ux636eux96c6-2}
+
+为保证后续结果分析具有可比性，表 6-1给出了所用两个代表性社交媒体数据集的基本统计信息。
+
+表 6-1 数据集统计信息
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1902}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1106}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1106}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3304}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2582}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{数据集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{用户数}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{帖子数}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{关系数}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{虚假信息事件数}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Twitter15\upcite{ref60} & 15,876 & 23,451 & 345,892 & 1,490 \\
+Weibo-21 & 22,543 & 45,872 & 567,123 & 4,580 \\
+TSMMD & 97,130 & 5,832 & 以匿名化传播边统计 & 2,117（虚假样本条数；本文不将该数值表述为事件数） \\
+\end{longtable}
+
+表6-1列出用户行为实验所用数据集的用户数、帖子数、关系数和虚假信息事件数。该表说明用户侧建模依赖充分的行为与关系数据，并为不同数据集上的结果比较提供背景。
+
+\subsection{评价指标与基线模型}\label{ux8bc4ux4ef7ux6307ux6807ux4e0eux57faux7ebfux6a21ux578b}
+
+对于检测任务，本文采用标准的分类评价指标：准确率（Accuracy）、精确率（Precision）、召回率（Recall）和 F1值。
+
+对于候选排序任务，本文采用 Top-K 准确率（Acc@K），即源头节点被排在前 K 个可疑用户中的比例。
+
+本文选取以下几类具有代表性的模型作为基线比较：
+
+基于内容/结构的模型: 如 SVM-TS, CAMI, TUI-CL。
+
+基于用户特征的模型: 如 dEFEND, User-GCN。
+
+\subsection{实验结果与分析}\label{ux5b9eux9a8cux7ed3ux679cux4e0eux5206ux6790-2}
+
+\subsubsection{传播者检测性能对比}\label{ux4f20ux64adux8005ux68c0ux6d4bux6027ux80fdux5bf9ux6bd4}
+
+表6-2给出TMUFD与所列基线在可疑传播者辨识任务上的点估计。当前结果可用于描述TMUFD在相应数据划分中的相对位置；层次化注意力和三类特征是否构成稳定增益，仍需结合等容量替代、消融、重复实验和样本级配对检验。该分类结果不直接证明源头候选排序有效，也不构成对用户现实身份或责任的判断。
+
+表 6-2 不同模型在虚假信息传播者检测任务上的性能对比
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1730}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1902}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1781}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1730}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1170}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1686}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{数据集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{模型}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Accuracy}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Precision}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Recall}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{F1值}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Twitter15 & SVM-TS & 0.812 & 0.805 & 0.821 & 0.813 \\
+Twitter15 & dEFEND & 0.856 & 0.849 & 0.863 & 0.856 \\
+Twitter15 & User-GCN & 0.871 & 0.865 & 0.878 & 0.871 \\
+Twitter15 & TMUFD & 0.923 & 0.918 & 0.929 & 0.923 \\
+TSMMD & Bot-SVM & 0.751 & 0.728 & 0.741 & 0.734 \\
+TSMMD & CSI \upcite{ref86} & 0.802 & 0.785 & 0.793 & 0.789 \\
+TSMMD & dEFEND & 0.815 & 0.798 & 0.807 & 0.802 \\
+TSMMD & TMUFD & 0.853 & 0.841 & 0.849 & 0.845 \\
+\end{longtable}
+
+表6-2比较TMUFD与Bot-SVM、CSI、dEFEND等基线在可疑传播者辨识任务上的表现。TMUFD指标更高，说明多维用户特征融合比单一画像或浅层用户特征更能识别异常传播主体。
+
+\subsubsection{消融实验}\label{ux6d88ux878dux5b9eux9a8c-1}
+
+为解释 TMUFD 性能变化的具体来源，表 6-3报告了多维特征与层次化注意力模块的消融实验结果。
+
+表6-3的点估计显示，不同数据集上移除各特征后的下降顺序并不一致。该差异可能与样本构成、行为时间跨度、特征缺失率、匿名化处理或平台结构有关，但现有消融表不能确定具体原因。作者应报告各数据集的特征可用率和时间窗口统计后再讨论数据条件；在此之前，本节只陈述消融变化，不作原因归因。
+
+表 6-3 消融实验结果（F1值；括号内为相对完整模型的绝对下降，单位：个百分点）
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4019}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2991}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2991}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{模型变体}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Twitter15}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{TSMMD}
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+TMUFD (完整模型)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.923
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.845
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+w/o 静态特征
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.901 (-2.2)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.762 (-8.3)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+w/o 动态特征
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.885 (-3.8)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.798 (-4.7)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+w/o 社交结构特征
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.892 (-3.1)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.781 (-6.4)
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+w/o 层次化注意力
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.898 (-2.5)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+0.819 (-2.6)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+表6-3记录移除静态画像、动态行为、社交结构或层次化注意力后的F1点估计。Twitter15与TSMMD的下降模式不同，提示平台和数据构成可能改变各特征的作用。现有结果可以支持维度间存在差异，却不足以确认稳定互补；还需重复实验和样本级错误集合分析。
+
+\subsubsection{候选排序性能对比}\label{ux5019ux9009ux6392ux5e8fux6027ux80fdux5bf9ux6bd4}
+
+表6-4记录当前候选排序实验的Top-K点估计。指标只在标注源头可见、真实源头位于候选集合且候选生成规则固定的事件中解释。随稿材料不含有效事件数、源头可见率、候选覆盖率、候选集合规模分布与MRR，故本文不报告这些量，也不把Top-K外推到源头不可见或跨平台断链事件。本机制致力于为审核人员提供线索优先级和辅助决策支持。
+
+表 6-4 不同模型在源头候选排序任务上的性能对比（Top-K/Recall@K）
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1436}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1364}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1105}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1105}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1105}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1321}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2564}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{数据集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{模型}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Top-1}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Top-3}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Top-5}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{Recall@5}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{边界说明}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Twitter15 & Random & 0.052 & 0.151 & 0.248 & 0.248 & 随机参考，不作现实责任判断。 \\
+Twitter15 & CAMI & 0.356 & 0.589 & 0.712 & 0.712 & 候选排序参考。 \\
+Twitter15 & TUI-CL & 0.412 & 0.653 & 0.785 & 0.785 & 结构证据排序参考。 \\
+Twitter15 & TMUFD & 0.521 & 0.782 & 0.891 & 0.891 & 人工复核优先级。 \\
+TSMMD & Random & 0.031 & 0.092 & 0.154 & 0.154 & 随机参考，不作现实责任判断。 \\
+TSMMD & CSI \upcite{ref86} & 0.352 & 0.513 & 0.621 & 0.621 & 内容/用户基线。 \\
+TSMMD & TMUFD & 0.528 & 0.715 & 0.803 & 0.803 & 仅表示候选优先级，不构成现实责任认定。 \\
+\end{longtable}
+
+表6-4中的Top-1、Top-3和Top-5点估计均高于所列基线。一个可能的解释是，用户表示为排序提供了额外线索；但该解释只在source-visible事件、固定候选生成规则和相同候选规模口径下成立。指标用于缩小人工复核范围，不用于责任认定。
+
+\includegraphics[width=5.84792in,height=3.06042in,max width=\linewidth]{figures/media/image45.png}
+
+图 6-4 TMUFD 与用户行为基线的总体性能对比（单次点估计）
+
+图6-4仅描述当前用户级可疑传播者辨识点估计；缺少重复实验日志时不作显著性判断。
+
+\includegraphics[width=6.15in,height=3.37761in,max width=\linewidth]{figures/media/image46.png}
+
+图 6-5 TMUFD 多维特征消融结果（单次点估计）
+
+图6-5从0开始绘制完整模型与各消融变体的F1值；组件贡献仍需等容量对照和重复实验核验。
+
+\includegraphics[width=6.15in,height=3.13975in,max width=\linewidth]{figures/media/image47.png}
+
+图 6-6 源头候选排序任务的 Acc@K 对比
+
+图6-6中的Acc@K随K增大自然非递减。该指标仅反映已标注且可见源头在人工复核候选列表中的位置，不构成现实责任认定。
+
+\section{本章小结}\label{ux672cux7ae0ux5c0fux7ed3-5}
+
+本章构建TMUFD，将静态画像、动态行为和社交结构分别编码后进行层次化融合，并为可疑传播者辨识与源头候选排序设置不同输出。用户证据由此可以被拆解到具体候选，而不再只是事件分类的附加特征。
+
+在当前划分上，TMUFD点估计高于所列用户行为基线，消融变化也与多维建模假设方向一致。用户输出始终是风险提示与复核优先级；没有候选覆盖与源头可见统计时，本章不扩大Top-K的解释范围。
+
+第四至第六章至此分别给出内容、结构与用户模型。第七章只在共同事件、统一截止时间和统一指标下比较三类输出；若评价样本不同，则不计算跨表增益。
+

@@ -1,0 +1,703 @@
+\chapter{内容---结构---用户三维证据协同验证与应用边界}\label{ux7b2cux4e03ux7ae0-ux5185ux5bb9ux7ed3ux6784ux7528ux6237ux4e09ux7ef4ux8bc1ux636eux534fux540cux9a8cux8bc1ux4e0eux5e94ux7528ux8fb9ux754c}
+
+第四至第六章分别给出内容、结构和用户模型。本章只讨论三类输出在同一事件、同一划分和同一观测截止时间下能否互补。结构、媒体或用户证据不可见时，融合器接收可用性掩码；``不可观测''不能被编码成``低风险''。
+
+现有表格数值继续按单次点估计处理。共同事件映射、五随机种子、校准、配对检验和错误集合交叉缺少日志时，均保留为未报告项。融合结果用于风险筛查与人工复核，不延伸到现实责任。
+
+\section{协同验证前提与证据状态}\label{ux534fux540cux9a8cux8bc1ux524dux63d0ux4e0eux8bc1ux636eux72b6ux6001}
+
+\subsection{本章使用文稿中已有点估计讨论三类证据的接口与边界。共同事件映射、五随机种子、校准、配对检验和错误集合交叉没有可核验日志，因此不生成相应数值；融合结果只用于风险筛查与人工复核。}\label{ux672cux7ae0ux4f7fux7528ux6587ux7a3fux4e2dux5df2ux6709ux70b9ux4f30ux8ba1ux8ba8ux8bbaux4e09ux7c7bux8bc1ux636eux7684ux63a5ux53e3ux4e0eux8fb9ux754cux5171ux540cux4e8bux4ef6ux6620ux5c04ux4e94ux968fux673aux79cdux5b50ux6821ux51c6ux914dux5bf9ux68c0ux9a8cux548cux9519ux8befux96c6ux5408ux4ea4ux53c9ux6ca1ux6709ux53efux6838ux9a8cux65e5ux5fd7ux56e0ux6b64ux4e0dux751fux6210ux76f8ux5e94ux6570ux503cux878dux5408ux7ed3ux679cux53eaux7528ux4e8eux98ceux9669ux7b5bux67e5ux4e0eux4ebaux5de5ux590dux6838}
+
+为支撑本文内容、结构与用户三类任务的统一评测，本文构建 TSMMD 作为核心实验数据基础。数据集构建过程遵循严格的数据采集、清洗、标注与质量控制流程，并以真实性核查、传播链可追溯性与用户信息可用性作为主要筛选标准。
+
+(1) 数据采集。
+
+实验数据主要来源于新浪微博、微信公众号等国内主流社交平台，并辅以权威辟谣平台公开信息。数据采集主要通过以下两条路径完成：
+
+其一，采用与西藏区域相关的主题关键词（如``西藏''\,``拉萨''\,``藏传佛教''等）以及历史上已被证伪的典型谣言关键词，持续爬取2022年至2024年间的公开帖子。
+
+其二，系统收集``西藏互联网联合辟谣平台''等官方机构发布的辟谣信息，并据此为线索回溯相关虚假信息在社交网络上的原始帖子及其传播情况。
+
+针对每一条信息事件，本文同步采集其多维度数据，具体包括：
+
+内容数据：帖子文本及其配发图像。
+
+传播数据：转发链、评论链等传播过程信息，用于构建传播图。
+
+用户数据：参与传播用户的公开画像信息与历史行为数据。
+
+(2) 数据标注。
+
+标注工作由多名精通藏语且熟悉社交媒体语境的标注人员完成，整体流程分为事实性标注与用户属性标注两个阶段：
+
+事实性标注：将每条信息与官方新闻媒体、政府公告及权威机构发布的信源进行交叉核验，并据此标注为虚假信息或真实信息；对于无法完成可靠核实的样本，予以剔除。
+
+用户属性标注：对于参与传播虚假信息且呈现明显机器人或协同操纵账号行为特征（如高频重复发布、行为模式高度一致）的用户，标注为可疑传播者。
+
+(3) 数据集统计。
+
+\includegraphics[width=6.25in,height=3.10535in,max width=\linewidth]{figures/media/image15.png}
+
+图 7-1 TSMMD 数据集分布：（a）类别数量分布；（b）数据集划分比例
+
+图7-1列出第七章共同评价所依据的TSMMD类别分布和事件级数据划分。
+
+表 7-1 TSMMD 数据集统计信息
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1037}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.0697}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.2254}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1503}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1503}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1503}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 12\tabcolsep) * \real{0.1503}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{类别}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{数量}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{平均文本长度（词）}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{平均图像数量}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{平均传播深度}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{平均传播广度}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{涉及用户总数}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+虚假信息 & 2,117 & 128 & 1.3 & 5.6 & 34.2 & 45,821 \\
+真实信息 & 3,715 & 185 & 1.1 & 3.2 & 18.5 & 51,309 \\
+\textbf{总计} & \textbf{5,832} & \textbf{165} & \textbf{1.2} & \textbf{4.1} & \textbf{24.3} & \textbf{97,130} \\
+\end{longtable}
+
+表7-1汇总第七章统一实验所使用的TSMMD数据统计信息。它将样本规模、文本长度、图像数量、传播深宽和用户数量集中呈现，确保综合评估的数据基础透明。
+
+实验中，本文将数据集按 70\%/15\%/15\% 的比例划分为训练集、验证集和测试集，并在相同划分条件下完成各模型的训练、调参与测试，以保证不同模型之间的结果可比。
+
+进一步地，为使样本级分类实验、事件级传播实验和候选排序实验在同一数据边界下比较，本文固定事件级划分索引，并在样本级统计表中同步给出训练、验证和测试样本数。训练集仅用于参数学习，验证集用于早停和超参数选择，测试集仅在最终评估阶段使用一次；所有归一化、词表适配和图结构增强均不得利用测试标签或未来传播边。
+
+表 7-2 TSMMD 样本级划分与预处理配置
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1684}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2342}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1421}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1421}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.3132}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{项目}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{训练集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{验证集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{测试集}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{说明}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+样本数 & 4,082 & 875 & 875 & 按事件级 70\%/15\%/15\% 固定划分，合计 5,832。 \\
+虚假信息 & 1,482 & 318 & 317 & 由 2,117 条虚假样本按分层比例折算，最终以划分索引为准。 \\
+真实信息 & 2,600 & 557 & 558 & 由 3,715 条真实样本按分层比例折算，保证类别比例基本一致。 \\
+文本预处理 & Unicode 规范化、去噪、藏汉混合切分 & 同训练集 & 同训练集 & 不删除语义性标点；保留藏语形态锚点。 \\
+图像预处理 & 短边缩放、中心/随机裁剪至 224×224、ImageNet 归一化 & 中心裁剪 & 中心裁剪 & 训练集使用轻量增强，验证/测试不使用随机增强。 \\
+结构与用户特征 & 传播边去重、时间排序、数值特征 z-score、缺失掩码 & 同训练集统计量 & 同训练集统计量 & 归一化参数仅由训练集估计，避免测试泄漏。 \\
+\end{longtable}
+
+\subsection{评价指标}\label{ux8bc4ux4ef7ux6307ux6807}
+
+本章沿用第2.1.3节已界定的评价指标体系。分类任务统一报告 Accuracy、Precision、Recall、虚假类 F1、Macro-F1、PR-AUC 与 ROC-AUC，其中正文主表沿用虚假类 F1 以便与既有基线比较；候选排序任务报告 Top-1、Top-3、Top-5、Recall@K 与 MRR。需要说明的是，Top-K 与 Recall@K 只有在单一标注源头且源头可见的事件级协议下等价；若标注源头不可见、多源头难以唯一确认或候选集合为空，则该事件不进入主表排序指标，而进入覆盖率和失败案例分析。
+
+\subsection{对比基线模型}\label{ux5bf9ux6bd4ux57faux7ebfux6a21ux578b}
+
+为区分已完成结果与扩展协议，第七章只汇总各模型章已有表格和可核验运行记录。传统机器学习、深度神经网络、预训练语言模型及已记录的多模态/图模型属于当前对照；Graph Transformer、Temporal GNN、视觉---语言基础模型和少样本Prompt方法仅在原始引用、可执行实现、相同事件级划分及运行日志齐备后纳入扩展实验，不写成已经全部复现。
+
+（1）内容检测基线。当前定量结论以第4章已记录的CNN、BiLSTM、Transformer、BERT、XLM-R、MVAE、SpotFake和MFIR等基线为准。LXMERT、VisualBERT、VL-BERT、ALBEF、CLIP与BLIP/BLIP-2等扩展模型\upcite{ref36,ref132,ref133,ref134,ref144,ref145,ref146,ref147}须在同一划分完成复现后单独报告；没有文后来源或运行日志的UNITER、Florence、Prompt-FC/Few-FC不列为已完成对照。
+
+（2）结构分析基线。已核验的核心对照包括GCN、GAT、Bi-GCN、EBGCN和BiMGCL\upcite{ref52,ref54,ref56,ref174,ref175}，分别覆盖基础消息传递、传播不确定性和图对比学习。Graph Transformer与Temporal GNN不列入本稿已完成对照，其名称只用于说明扩展基线范围。
+
+（3）用户行为基线。用户维度保留 LR、SVM、Random Forest、dEFEND、User-GCN、BiGRU 与 MUFD 类模型，并统一使用静态画像、时序行为和社交关系三类特征的可用子集比较。该设置用于检验 TMUFD 的层次化注意力融合是否优于单一用户特征、浅层拼接或仅依赖社交图的用户表示。
+
+（4）适配与消融口径。当前只报告已有主干、w/o PLM、w/o Routing与w/o Reconstruction等表格记录。线性探测、参数高效微调和Adapter属于扩展协议；若真实代码包含Adapter，须补插入层、瓶颈维度、冻结范围、可训练参数量及w/o Adapter日志后再纳入。Tibetan-BART与LaserTagger在缺少可核验来源、实现和运行日志时不进入当前基线表。
+
+扩展基线的目的在于覆盖低资源语言、多模态预训练、动态图传播和大模型推理等近期方向，而非增加模型数量。所有扩展模型必须记录输入模态、参数规模、训练成本、适配方式和适用边界；若无法形成相同评价单位或同一事件级划分，则只作方法讨论，不作数值优劣比较。
+
+表 7-3 对比基线模型及适配说明（新增前沿基线与复现实验口径）
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.3530}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.6470}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{模型}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{描述}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Text-CNN \upcite{ref9} & 仅使用文本，利用 CNN 进行分类的经典模型 \\
+Text-BERT & 仅使用文本，利用 BERT 进行编码和分类的强大基线 \\
+XLM-R/CINO/TiBERT & 低资源与多语言文本预训练主干，用于检验藏汉混合文本表示能力 \\
+扩展：藏语生成式或序列编辑模型 & 来源、实现和同一划分在取得完整日志后方可纳入；当前不列为已完成基线。 \\
+扩展：轻量序列编辑模型 & 用于评估文本规范化或片段抽取；当前无可核验运行日志。 \\
+EANN\upcite{ref28} & 经典的多模态虚假新闻检测模型，通过辅助事件判别任务移除特定领域特征 \\
+MCAN\upcite{ref29} & 基于深度模态间共注意力的多模态融合模型 \\
+MFIR \upcite{ref110} & 先进的多模态模型，能够推理图文之间的不一致性 \\
+扩展：扩展视觉---语言预训练模型 & 仅在原始引用、可执行实现和同一划分日志齐备后纳入定量比较。 \\
+扩展：图文基础模型 & CLIP/BLIP等须完成同划分复现；无来源或无日志的模型不写成已完成。 \\
+扩展：Prompt或LVLM上下文学习 & 仅作为低标注扩展协议，当前不进入已完成结果表。 \\
+DTC & 基于传统机器学习，从传播级联中提取手工特征进行分类 \\
+BiGCN \upcite{ref56} & 经典的基于 GCN 的谣言检测模型，同时建模自顶向下和自底向上的传播过程 \\
+PGNN\upcite{ref57} & 基于门控图神经网络，捕捉传播的序列信息 \\
+GAT \upcite{ref54} & 将图注意力网络直接应用于传播图分类的强大基线 \\
+Graphormer/TGAT/TGN/DySAT & 图 Transformer 与动态图神经网络基线，用于验证全局结构注意力和时间传播建模贡献 \\
+Bot-SVM & 基于支持向量机，利用用户画像和行为统计特征进行恶意用户检测 \\
+CSI \upcite{ref86} & 融合文本、用户响应和传播源特征的综合性检测模型 \\
+dEFEND\upcite{ref177} & 同时利用新闻内容和用户评论进行虚假新闻检测的模型 \\
+\end{longtable}
+
+\subsection{实现细节}\label{ux5b9eux73b0ux7ec6ux8282}
+
+当前稿记录的实验环境为单卡NVIDIA RTX 3090、Ubuntu 20.04、CUDA 11.x、PyTorch 1.10与Transformers 4.15。这些版本和硬件信息须由环境文件或运行日志核验；随机种子集合\{42,2023,2024,2025,3407\}作为统一复算协议，未提供五次完整日志的指标仍按单次点估计报告。
+
+复现实验协议固定事件级划分、验证集早停与评价脚本。统计报告以五次相同随机种子的真实运行记录为输入，计算mean±std和t分布95\%置信区间；同一测试样本的模型比较优先使用McNemar或paired bootstrap。本稿不含这些输入，故不填写p值、显著性星号或``稳定优于''表述。
+
+模型训练统一采用 AdamW 优化器，或优先采用各基线原论文推荐优化器并在相同数据划分上重新训练。学习率、批大小、最大序列长度、GNN 层数、隐藏维度、dropout 比例、边扰动比例和门控融合阈值均只在验证集上搜索确定；测试集仅用于最终一次评估。所有模型共享相同训练/验证/测试划分、相同预处理脚本和相同评价指标，以减少实现差异造成的不公平比较。
+
+根据当前配置记录，内容分支使用CINO-large与ResNet-50，结构分支记录学习率0.001、批大小128、预训练100轮、微调50轮、两层GNN与128维隐藏表示，用户分支使用静态画像、动态行为和社交结构特征。上述参数须与代码、checkpoint和配置文件逐项核对；不一致时以可追溯运行配置为准，并在修订说明中记录。
+
+缺失值与异常值处理纳入复现检查：对重复账号、疑似机器人账号、超级传播节点、离群级联时长和极端转发数，应报告识别规则、剔除或截尾数量、是否跨训练/测试集合泄漏，以及处理前后主要指标变化。未给出这些日志前，传播结构和用户行为模型的解释应避免写成确定因果结论。
+
+表 7-4 实验环境配置
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.1585}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2\tabcolsep) * \real{0.8415}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{配置项}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{详情}
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+GPU
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+单卡 NVIDIA RTX 3090 GPU，显存 24GB。
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+CPU/内存
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+多核 Intel Xeon 服务器 CPU，系统内存 128GB；硬件配置按当前实验记录统一报告。
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+操作系统
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Ubuntu 20.04 LTS，CUDA 11.x，cuDNN 8.x。
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+基础软件
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+Python 3.8，PyTorch 1.10，Transformers 4.15，scikit-learn 1.x，PyTorch Geometric 2.x。
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+随机种子
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\{42, 2023, 2024, 2025, 3407\}；关键实验要求五次运行 mean±std，未随稿提供五种子日志的指标仅作点估计。
+\end{minipage} \\
+\begin{minipage}[b]{\linewidth}\raggedright
+可复现控制
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+固定事件级划分索引、验证集早停、测试集一次评估；保存预处理脚本、模型配置、checkpoint 与评价脚本哈希。
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\end{longtable}
+
+表 7-4列出实验环境配置，包括硬件、软件、优化器、预训练模型和重复实验次数。该表是复现实验结果和判断实验公平性的基础信息。
+
+核心模型的训练配置见表 7-5。为保证可复现性，所有超参数均通过验证集确定，测试集不参与模型选择；若基线模型原论文给出推荐配置，则优先采用原配置并在相同数据划分上重新训练。
+
+表 7-5 核心模型训练超参数与数据增强策略
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.0920}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2738}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2188}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1664}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2491}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{模块}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{输入与预处理}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{优化器与学习率}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{批大小/轮数}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{早停与增强策略}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+CTMC-Net & CINO-large 文本表示；图像缩放至 224×224；藏汉混合文本做 Unicode 规范化与形态锚点保留。 & AdamW；文本编码器 2e-5，跨模态/分类层 1e-4；weight decay=1e-2。 & batch=16；最多 50 epoch。 & patience=8；训练图像使用随机裁剪、轻量颜色扰动与 dropout=0.3。 \\
+TUI-CL & 事件级传播图；按时间顺序构边；训练增强只使用观测边。 & Adam；lr=1e-3；温度系数 τ=0.5。 & batch=128；预训练 100 epoch，微调 50 epoch。 & patience=10；边丢弃率 0.2，边推断率 0.1，GNN 隐藏维度 128。 \\
+TMUFD & 静态画像、动态行为序列、社交结构特征；数值特征 z-score，缺失特征加掩码。 & AdamW；lr=1e-3；weight decay=1e-4。 & batch=128；最多 80 epoch。 & patience=10；行为序列截断/填充，候选排序权重仅在验证集确定。 \\
+三维门控融合 & CTMC-Net、TUI-CL、TMUFD 的 logit、置信度与可观测掩码。 & AdamW；lr=5e-4；温度校准在验证集完成。 & batch=128；最多 30 epoch。 & patience=5；测试集不参与门控权重或阈值选择。 \\
+\end{longtable}
+
+实验结果先报告同一划分下的点估计，再结合已有消融、随机缺边曲线和失败边界解释差异。样本级预测、事件级排序或多种子日志没有进入随稿材料的指标，本稿统一不作为实测结果。
+
+复现协议要求保存数据划分索引、预处理脚本版本、模型配置、随机种子集合和评价脚本哈希。当前这些材料是否完整存在须由作者逐项验收；涉及平台接口或人工标注的部分只允许共享合规统计口径和脱敏描述，不公开原始标识、私域传播链或可逆匿名化信息。
+
+在开源与复现策略上，本文拟优先开放不涉及个人识别风险的代码与实验协议，包括模型主体代码、配置文件、训练脚本、评价脚本、匿名化字段字典、数据划分索引生成规则和少量经过改写的示例样本；对于原始帖子全文、用户主页、头像昵称、完整传播路径和可逆身份标识，则不作为开放内容。该安排兼顾学术复现需求与少数民族地区舆情数据的隐私保护要求，使外部研究者能够复核实验流程、超参数和评价口径，而不暴露敏感原始材料。
+
+拟提交的复现包应包含环境锁定文件、依赖版本、脚本哈希、训练入口、超参数范围、随机种子、检查点命名和评价/制表脚本；受控数据另报告字段缺失、类别、事件、平台与时间统计。上述项目只有在实物归档并通过复跑后才可写为已经提供，当前不得以清单替代材料。
+
+\section{共同事件集合与接口对齐}\label{ux5171ux540cux4e8bux4ef6ux96c6ux5408ux4e0eux63a5ux53e3ux5bf9ux9f50}
+
+共同评价集合由同时具备事实标签、统一切分标识和规定观测截止时间的事件构成。内容分支若产生帖子级预测，应按训练阶段固定的规则聚合到事件级；传播分支使用相同截断时刻的事件图；用户分支通过明确函数转换为事件级证据。随稿材料没有共同事件数量和用户到事件聚合的运行记录，因此本章不把跨表点估计写成同队列融合实测。
+
+第4---6章的单模型性能分别以各章主责表为准。本章只比较同一共同事件集合上的单证据、固定或线性融合基线与完整融合；如果三个分支来自不同样本子集，则不计算跨表百分点增益。
+
+\section{三维融合与协同验证}\label{ux4e09ux7ef4ux878dux5408ux4e0eux534fux540cux9a8cux8bc1}
+
+本节把三类模型输出放到共同事件集合上比较。除融合点估计外，还需要平均、固定权重和逻辑回归等可审计对照，以及去内容、去结构和去用户消融。只有错误集合交叉、融合独有纠正比例、校准误差和配对统计给出一致证据时，才把增益解释为互补；单一F1差值只能说明当前融合输出较高。
+
+\subsection{融合框架、校准与证据掩码}\label{ux878dux5408ux6846ux67b6ux6821ux51c6ux4e0eux8bc1ux636eux63a9ux7801}
+
+三维集成以决策级门控融合为主，特征级融合为对照。CTMC-Net、TUI-CL和TMUFD的输出先在验证集上校准，再由门控网络结合概率、置信度和证据可用性分配权重；逻辑回归、平均投票和固定权重保留为基线。
+
+\includegraphics[width=6.04653in,height=3.40117in,max width=\linewidth]{figures/media/image48.png}
+
+图 7-2 内容---结构---用户三维综合检测框架
+
+图7-2给出任务层级对齐、概率校准、可观测掩码、门控融合和人工复核接口。该图说明计算路径与治理边界，不被当作互补纠错已经成立的证据。
+
+系统把内容、结构和用户分数映射到同一概率空间，并优先使用验证集训练的门控网络；平均投票、固定权重、逻辑回归和特征级拼接用于对照。这样安排便于区分校准、简单集成和复杂门控各自带来的变化。
+
+形式化地，内容、结构和用户模型分别输出判别得分、校准置信度与证据可观测状态，门控网络据此计算三维证据权重，并形成融合得分与融合概率，如式（7-1）所示。三项门控权重之和为1。
+
+\(\begin{array}{r}
+\mathbf{g} = softmax(\mathbf{W}_{g}\lbrack z_{c},z_{s},z_{u},q_{c},q_{s},q_{u},m_{c},m_{s},m_{u}\rbrack + \mathbf{b}_{g}) \\
+z_{fuse} = g_{c}z_{c} + g_{s}z_{s} + g_{u}z_{u} + b_{f} \\
+p_{fuse} = \sigma(z_{fuse})
+\end{array}\) （7-1）
+
+式（7-1）明确本文采用可校准的决策级动态加权，而非无约束的特征堆叠。若传播链缺失或用户画像不可用，对应可观测掩码将促使门控网络降低该维度权重；若某一维度置信度较高但与其他维度冲突，则通过验证集学习的校准项和ECE/Brier约束抑制过度自信。特征级拼接融合仅作为对照实验；正式结论以同一测试集、同一随机种子、去内容/去结构/去用户消融和样本级错误集合交叉统计共同限定。
+
+\(P_{final} = \sigma(\mathbf{w}^{T}\mathbf{p} + b) = \frac{1}{1 + e^{- (\mathbf{w}^{T}\mathbf{p} + b)}}\) （7-2）
+
+式（7-2）给出逻辑回归融合对照：概率向量由内容、结构和用户三个校准后分量组成，线性权重与偏置均在验证集上估计。该式用于与动态门控融合比较，不代表三维证据互补性已经得到统计验证。
+
+\subsection{综合性能对比}\label{ux7efcux5408ux6027ux80fdux5bf9ux6bd4}
+
+表 7-6 三维框架、单维结果与去维度消融的证据状态
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1656}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.1177}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2163}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2968}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 8\tabcolsep) * \real{0.2037}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{模型/融合策略}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{输入证据}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{F1或证据状态}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{统计状态}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{解释边界}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+CTMC-Net & 内容 & 0.886 & 主表单次点估计；本稿不报告跨种子方差或p值。 & 内容证据单维上限。 \\
+TUI-CL & 结构 & 0.835 & 主表单次点估计；缺边曲线按既有记录解释。 & 结构异常不等同于虚假。 \\
+TMUFD & 用户 & 0.845 & 主表单次点估计；用户证据只作风险提示。 & 用户证据只作风险提示。 \\
+校准后门控融合 & 温度校准后三维证据 & 0.921 & 文稿记录为0.921；本稿不报告p值或显著性星号。 & 作为当前三维协同主结果；协同增益按边界解释。 \\
+去内容（结构+用户） & 双分支 & --- & 未报告：无同队列运行记录。 & 不量化内容维度增量。 \\
+去结构（内容+用户） & 双分支 & --- & 未报告：无同队列运行记录。 & 不量化结构维度增量。 \\
+去用户（内容+结构） & 双分支 & --- & 未报告：无同队列运行记录。 & 不量化用户维度增量。 \\
+\end{longtable}
+
+表7-6区分三个单维模型、门控融合点估计与去维度消融的证据状态。前三个单维结果来自不同任务输出，不能直接视为``移除某一维''的双分支消融；融合值0.921也不能单独证明三类证据互补。
+
+式（7-1）中的三类输入分别对应内容、结构和用户模型输出、校准置信度及证据可观测状态，门控网络据此学习样本级动态权重；式（7-2）的逻辑回归融合权重与偏置仅作为线性对照参数。
+
+随稿材料不含``去内容（结构+用户）''\,``去结构（内容+用户）''和``去用户（内容+结构）''在同一事件队列上的运行结果。本表以``未报告''明确标注，不用单维分数相减或线性插值构造下降幅度。因而，三维框架现阶段只能报告融合点估计，不能量化各维的独立增量贡献。
+
+\includegraphics[width=6.25in,height=3.43253in,max width=\linewidth]{figures/media/image49.png}
+
+图 7-3 综合框架、单一维度模型与最强基线模型的 F1值对比
+
+图7-3依据表7-6的现有记录绘制F1点估计，不添加误差线或显著性标记。融合值0.921与CTMC-Net的0.886相差3.5个百分点；该差值只表示当前表格记录，不替代同队列重复实验。
+
+\subsection{去维度消融的证据状态与协同分析}\label{ux53bbux7ef4ux5ea6ux6d88ux878dux7684ux8bc1ux636eux72b6ux6001ux4e0eux534fux540cux5206ux6790}
+
+去维度消融的核心问题是：在同一事件级测试队列上，仅移除内容、结构或用户输入后，F1、ECE与Brier Score如何变化。文稿现有材料没有三种双分支运行结果，本文不以推算值填表，也不把单维模型分数冒充去维度结果。该缺口被处理为明确的结论边界，而不是隐藏在``协同有效''的概括中。
+
+从机制上看，内容模态提供藏语与图文关系证据，传播结构提供扩散形态与观测完整性，用户行为提供候选账号的时序与关系线索。三者可能在不同样本上互补，也可能同时受到证据缺失影响。没有同队列消融时，只能说明融合点估计较高，不能判断哪一维带来多少百分点。
+
+如果获得真实消融日志，分析应采用``核心发现---机制对应---数据支撑''的顺序：先报告每种去维度配置相对完整框架的F1变化，再检查相应错误集合与校准变化，最后讨论该维度为何在具体样本上提供增量证据。
+
+同一原则也适用于协同纠错案例。只有保存匿名事件ID、真实标签、三分支概率、可观测掩码、门控权重和复核记录时，才能判断融合是否实际纠正单维误判；概念性流程图不能替代样本级证据。
+
+因此，本节不使用``结构维度纠正内容误判''或``用户维度稳定提升''等频率性结论。现有0.921记录只作为综合框架的点估计，三维互补性保持为尚未由同队列消融量化的研究判断。
+
+\subsection{错误分析与典型失效边界}\label{ux9519ux8befux5206ux6790ux4e0eux5178ux578bux5931ux6548ux8fb9ux754c}
+
+错误分析区分两类失败：一类是模型在可见证据上形成错误表示，另一类是关键事实证据本身不可见。前者可通过输入处理、模型结构和校准改进；后者需要外部检索或人工核查。随稿材料不含按类型汇总的样本级错误计数，故本节讨论机制边界，不报告各类错误占比。
+
+场景一是复杂藏汉混合表达引起的切分膨胀与序列截断。典型输入可能先用藏文陈述事件，再用汉语转述，最后补充否定词、消息来源或时间限定。藏文音节被拆成较长词元序列后，固定max\_length更容易截去句尾限定成分，模型看到的内容便可能从``尚无证据证实''变成表面肯定陈述。
+
+该失效首先发生在文本编码之前，跨模态路由无法恢复已经被截断的否定或来源标记。结构分支与用户分支若同时证据稀疏，门控融合还可能放大内容侧置信度。可行的工程措施包括记录每种语言比例下的截断率、为否定和来源锚点保留窗口、采用滑动分段聚合，并对超长藏汉混合文本降低自动决策置信度。
+
+场景二是强隐蔽性的图文时间或地点错配。图片中的山地、道路、救援车辆或公共建筑与文本主题在语义上高度相关，但图像可能来自另一年份、另一县域或相邻事件。全局图文相似度和视觉对象匹配均可能给出``一致''信号，真正冲突只存在于拍摄时间、地标、天气、字幕或来源链中。
+
+这类样本的困难不在于图像质量，而在于像素之外的事实关系。若EXIF缺失、OCR无法识别地名、反向图片检索不可用，CTMC-Net没有足够证据判断时间与地点冲突；正常扩散结构和高信誉账号转发还会削弱其他分支的反证。更稳妥的处理是引入图像来源检索、OCR地名核对、时间线与地理一致性校验，并把检索失败作为不确定性显式呈现。
+
+上述两个场景说明，模型失效既可能来自表示截断，也可能来自证据边界。笔者认为，将二者合并为``语义理解不足''会掩盖不同的工程责任：前者可由输入与模型改进，后者必须依赖证据检索与人工复核。
+
+错误样本记录应至少包含匿名事件ID、真实标签、预测标签、内容/结构/用户分数、证据缺失标记、主失效原因和人工复核结论。同一样本存在多个因素时，主因与次因分开记录，避免把不可观测证据误写成分类器能力不足。
+
+本节不使用``主要集中于''\,``普遍存在''等频率判断。只有样本级日志能够给出假正例、假负例和高置信误判的数量与比例；在此之前，表7-7承担的是失效机制分类功能。
+
+表 7-7 错误类型统计与改进方向
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1378}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3156}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2470}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2995}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{误判类型}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{主要表现}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{可能原因}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{改进方向}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+藏汉混合切分与序列截断 & 藏文片段产生较长词元序列，句尾否定、来源限定或汉语转述被截断 & 词元膨胀与固定max\_length共同造成关键语义锚点缺失 & 记录截断率；保留否定/来源标记；采用滑动窗口或分段聚合 \\
+细粒度时间/地点图文错配 & 图片与文本主题相关，但拍摄年份、地点或事件来源不一致 & 冲突位于元数据、地标、字幕或来源链，超出全局相似度 & 结合反向检索、OCR地名、时间线与地理一致性校验 \\
+传播链断裂 & 只能观测二次转发或转述节点 & 半封闭社群和跨平台搬运导致缺边 & 报告候选排序和置信区间，融合外部证据 \\
+高信誉账号扩散 & 高关注账号转发后呈现正常外观 & 静态画像先验掩盖单次异常行为 & 降低静态画像权重，增强行为突变检测 \\
+跨平台语体漂移 & 不同平台语言风格和互动机制差异明显 & 平台规则改变内容与结构分布 & 开展域自适应、校准误差和分布外测试 \\
+\end{longtable}
+
+表7-7列出可复核的失效类型与改进路径，但不代表各类型在测试集中的发生频率。模型输出应解释为辅助研判概率，并结合外部证据、人工核验和审计记录使用。
+
+为保证高置信误判可追溯，预测日志采用表7-8所列字段记录文本语义、视觉证据、结构观测、用户行为和跨平台语境。该字段设计同时区分模型错误与证据缺失。
+
+表 7-8 高置信误判样本归因字段
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2507}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.2627}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.4865}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{记录字段}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{含义}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{用于回答的问题}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+event\_hash & 匿名化事件标识 & 保证误差分析可追溯但不暴露身份 \\
+y\_true / y\_pred & 真实标签与模型预测 & 区分假正例、假负例和排序失败 \\
+p\_content / p\_struct / p\_user & 内容、结构、用户三维分数 & 判断哪一维证据主导误判 \\
+failure\_main & 主失效原因 & 定位文化语境、图文错配、缺边、伪装或AIGC等问题 \\
+evidence\_missing & 关键证据是否不可观测 & 区分模型能力不足与公开证据不足 \\
+review\_action & 人工复核建议 & 形成后续数据补充和阈值校准依据 \\
+\end{longtable}
+
+该模板的意义在于将``模型失败''拆解为可修复问题：若文本侧失败占比高，应补充藏语语义标注和区域知识检索；若视觉侧失败占比高，应增加图像来源、时间地点和反事实图文验证；若结构侧失败占比高，应报告source-invisible比例而非强行输出源头；若用户侧失败占比高，应将冷启动样本降权并扩大行为观察窗口。
+
+\section{系统原型与应用边界}\label{ux7cfbux7edfux539fux578bux4e0eux5e94ux7528ux8fb9ux754c}
+
+在少数民族语言网络舆情分析研究中，关键技术的价值通常不仅体现在单项指标提升上，还体现在能否被组织为可运行的舆情分析流程。参照这一思路，本文还从系统部署角度检验内容检测、传播结构分析、用户行为建模与溯源技术模块之间的接口关系。该部分不以替代人工核查为目标，而是说明本文提出的方法如何在数据接入、风险识别、证据解释、人工复核和预警反馈之间形成可审计的应用闭环。
+
+由图 7-4 可见，本文方法在区域舆情治理场景中的系统部署形态包括数据接入层、核心计算层、业务服务层与可视化展现层。界面示例表明，论文提出的内容检测、动态候选排序与预警反馈机制可被整合为可运行的业务模块，进而增强研究结论的应用解释力。
+
+从工程可行性看，系统部署可采用``离线批处理+在线轻量预警''的混合方式。离线阶段用于完成多模态特征抽取、传播图构建、用户历史行为聚合和模型周期性更新；在线阶段则优先调用缓存后的文本表示、图像表示和用户统计特征，对新增帖子进行风险初筛。对于需要传播链补全和候选排序的样本，系统进入异步分析队列，待积累足够交互证据后再更新结构侧和用户侧判断，避免因早期证据不足导致置信度偏高。
+
+资源需求方面，CTMC-Net 的视觉---语言编码适合部署在单卡 GPU 或推理服务器上，TUI-CL 和 TMUFD 可通过图批处理、邻居采样和候选节点截断降低计算开销；在资源受限环境下，可先运行轻量文本/图像筛查模型，将高风险或高不确定样本送入三维协同框架复核。系统输出应包含虚假概率、置信度、关键证据来源、源头候选排序和人工复核状态，而不是直接给出处置结论。由此，本文方法更适合服务于舆情研判、证据聚合和优先级排序，而非无人复核的执法或个体责任认定。
+
+从实际部署链路看，系统性能瓶颈主要集中在三处：一是视觉特征抽取和图文一致性推理需要较高显存与批处理调度能力；二是传播图随新增转发、评论和跨平台转载不断更新，若实时重构全图将带来较高延迟；三是用户历史行为特征需要查询和聚合，冷启动账号或缺失关系会降低用户侧证据质量。针对这些瓶颈，原型部署方案采用特征缓存、增量图更新、候选节点截断、异步任务队列和置信度阈值分流等策略：低风险样本仅保留日志，高风险样本进入人工复核，高不确定样本等待更多传播证据后重新计算。
+
+为补足工程可部署性证据，本文在系统部署部分统一增加效率报告口径：每个核心模块均需报告参数量、FLOPs 或主要计算复杂度、单样本推理时延、批处理吞吐、峰值 GPU 显存/CPU 内存、量化后精度变化和蒸馏后模型大小。所有效率指标应在表 7-4所列硬件环境下复现，并区分离线批处理、在线初筛和异步候选排序三类运行模式。
+
+在模型压缩方面，本文建议以 CTMC-Net 与三维协同框架为教师模型，训练轻量文本---图像初筛学生模型，并分别比较 FP32、FP16 与 INT8 量化后的 F1、ECE、推理时延和显存占用。若 INT8 量化导致 F1 下降超过预设阈值或 ECE 明显升高，则该版本仅用于初筛，不用于最终风险分级；若蒸馏模型在高风险样本上召回率不足，则系统应回退到完整三维协同框架。
+
+在系统兼容性方面，三维框架应以模块化接口接入不同平台数据，而非假设所有平台都能提供完整文本、图像、传播链和用户关系。对于只提供文本和图片的平台，系统退化为内容侧预警；对于传播链可见但用户关系不可用的平台，系统保留结构侧分析并降低用户侧权重；对于短视频平台，需增加视频关键帧、OCR、标题、评论和音频转写等特征接口。由此，实际部署中的评价不应只报告离线 F1，还应同时报告覆盖率、延迟、人工复核通过率、误报率、漏报案例和模型校准误差。
+
+融合F1点估计0.921高于单维记录。差值可能来自集成降低方差，也可能来自三类模型修正不同样本；由于去维度与错误集合记录不在随稿材料中，本稿不把该差值写成互补纠错的定量证明。
+
+从应用角度看，多证据框架的价值在于把支持与反证放入同一复核界面，而不是自动给出处置结果。跨平台断链、标签时滞和生成式伪造变化均可能削弱证据完整性。
+
+部署阶段应监测平台、话题和模态缺失条件下的预测漂移，并用人工复核结果校准阈值。高敏感场景需要同时评估时效、解释、合规与人工纠错成本。
+
+\includegraphics[width=6.04653in,height=3.40117in,max width=\linewidth]{figures/media/image50.png}
+
+图 7-4 西藏区域舆情虚假信息检测与溯源技术预警系统架构及应用界面
+
+图 7-4展示西藏区域舆情虚假信息检测与溯源技术预警系统的原型架构及应用界面，说明本文方法可被组织为数据接入、离线训练、在线初筛、风险解释、人工复核和审计日志等模块。该图强调系统可行性路径，而非宣称已完成长期在线部署；真实应用仍需持续评估并发性能、模型漂移、误报处置成本、合规接口和人工复核反馈。
+
+从工程部署角度看，该原型可拆分为离线训练层、特征服务层、在线推理层、复核处置层和审计治理层。离线训练层负责TSMMD及受控新增样本的版本管理、事件级划分、近重复去除和模型周期性重训；特征服务层缓存文本表示、图像区域特征、传播图快照和匿名化用户特征，避免在线阶段重复计算；在线推理层以消息队列接入公开舆情样本，分别调用CTMC-Net、TUI-CL和TMUFD并进行置信度校准；复核处置层只展示风险等级、证据片段、候选节点排序和不确定性说明；审计治理层记录模型版本、输入哈希、输出解释、人工复核结论和申诉纠错信息。
+
+实际部署的主要挑战包括四类：一是延迟与吞吐，跨模态图像编码和传播图更新计算量较高，可通过批量特征抽取、缓存复用和轻量化蒸馏降低在线压力；二是模型漂移，热点事件、平台策略和AIGC样式变化会改变数据分布，应以ECE、误报率、复核通过率和失败案例类型作为漂移监控指标；三是误报处置成本，高风险标签必须进入人工复核闭环，界面应同时呈现支持证据与反证线索；四是合规与隐私，系统只保留任务必要字段，对用户标识进行不可逆脱敏，并通过权限控制限制敏感样本访问。
+
+因此，原型定位为辅助预警和复核排序工具。本机制致力于为审核人员提供线索优先级和辅助决策支持。可评价的应用指标包括候选压缩比例、人工复核耗时、误报纠正比例、审计日志完整率和漂移告警次数；本文只报告架构与风险控制，不作长期生产可用性结论。
+
+原型流程包括数据接入、特征缓存、在线初筛、异步结构分析、用户候选排序、人工复核和审计日志。界面只呈现风险等级、置信度、证据片段、候选顺序与不确定性说明，不直接给出处置结论。
+
+表 7-9 原型部署挑战、处理策略与应用评价指标
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1239}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2715}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.3233}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2812}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{部署挑战}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{具体风险}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{处理策略}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{建议评价指标}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+多模态推理延迟 & 图像编码和胶囊路由计算开销较高 & 特征缓存、批量推理、FP16/INT8量化、轻量初筛模型 & 单样本时延、吞吐、显存占用、量化后F1变化 \\
+传播图动态更新 & 新增转发和跨平台转载会导致全图重构成本高 & 增量图更新、异步任务队列、候选节点截断 & 图更新时间、队列等待时间、候选覆盖率 \\
+冷启动与用户稀疏 & 新账号历史短、关系缺失，用户侧证据弱 & 降低用户侧权重，增加``不足证据''状态 & 用户侧覆盖率、低置信样本比例 \\
+误报处置成本 & 真实突发事件可能被高风险预警 & 人工复核、反证线索展示、阈值分流 & 人工复核通过率、误报纠正率、复核耗时 \\
+模型漂移 & 平台规则、热点议题和AIGC样式变化 & 漂移监控、周期校准、失败案例回流 & ECE、Brier Score、漂移告警次数 \\
+伦理与合规 & 用户隐私、群体标签化和过度归责风险 & 最小必要字段、匿名化、审计日志、权限控制 & 审计日志完整率、敏感样本复核率 \\
+\end{longtable}
+
+当前材料只支持原型级流程和部署方案，不能说明系统已完成长期在线运行。第七章因此把工程讨论限定为可复核的模块接口、风险清单和后续评价指标。
+
+\section{适用边界与扩展验证}\label{ux9002ux7528ux8fb9ux754cux4e0eux6269ux5c55ux9a8cux8bc1}
+
+为回应跨平台迁移验证不足的问题，本文在主测试集之外设置跨平台外部验证协议。该协议不将跨平台样本并入训练集，而是将其作为分布外测试集，用于观察模型从源平台迁移到目标平台时的性能衰减、证据缺失模式和误判类型。这样可以避免模型通过训练阶段见到同一事件而高估泛化能力\upcite{ref63,ref178,ref181,ref182}。
+
+本文的外部证据包括TUI-CL在Twitter15、Twitter16和Weibo上的统一对照，这些结果只作为结构方法稳定性的参照，不支撑低资源藏汉区域舆情的全平台结论。内容侧跨平台方案在本章作为研究设计呈现，不写成已经完成的外测结果。
+
+跨平台验证包含四类典型场景：一是微博公开信息经微信群公开转述材料二次扩散的案例，二是抖音短视频经海外公开社交平台转载或再叙事的案例，三是微博/公开短视频内容被 Twitter/X 公开账号转述并发生叙事再编码的案例，四是 Telegram 公开频道或公开群组中的涉藏公开转述材料再扩散到海外公开平台的案例。由于微信群等半封闭空间涉及更高隐私风险，本文仅使用已公开于辟谣材料、新闻报道或经脱敏处理后可用于研究的事件级证据，不采集群成员身份、完整聊天记录、非公开社交关系或任何端到端加密私域内容；Twitter/X 与 Telegram 仅限公开可访问、可依法合规用于研究的帖子、频道公告或事件级转述证据，并统一进行匿名化和最小字段保留。
+
+评价指标包括分布内 F1、跨平台 F1、相对性能衰减率、校准误差、source-invisible 比例、候选排序 Recall@K、传播深度/广度变化和平均度等拓扑偏移指标。性能衰减率用于衡量模型对平台差异的敏感程度；校准误差用于观察模型在分布外样本上是否出现置信度偏高；source-invisible 比例用于说明可观测标注源头不在候选集合中的程度。当跨平台样本规模有限时，本文同时报告置信区间与匿名化误差案例，以更刻画跨平台性能。
+
+针对平台异构性，本文还设计领域自适应模块作为可选优化方案。该模块在内容、结构和用户表示之后接入平台域判别器，并通过梯度反转层\upcite{ref183}约束主干表示降低平台可分性，使模型优先保留与真假判别相关的稳定证据，而减少对特定平台表层风格、交互机制或可见性规则的依赖。该模块只使用平台域标签，不使用目标平台测试标签，以避免监督信息泄漏。
+
+表 7-10 跨平台泛化验证协议与领域自适应设置
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.1422}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.5319}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 4\tabcolsep) * \real{0.3259}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{验证项}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{设置}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{目的}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+跨平台路径 A & 微博公开帖子 → 微信群公开转述材料 & 检验截图转述和半封闭扩散造成的链路缺失影响 \\
+跨平台路径 B & 抖音短视频 → 海外公开社交平台转载 & 检验短视频语境迁移和跨平台再叙事影响 \\
+跨平台路径 C & 微博/公开短视频 → Twitter/X 涉藏公开转述 & 检验跨语种转述、海外平台话题标签和公开转发机制差异 \\
+跨平台路径 D & Telegram 公开频道/公开群组转述 → 海外公开平台再叙事 & 检验公开频道链路断裂、source-invisible 和跨平台拓扑变化 \\
+评价指标 & F1\_source、F1\_target、性能衰减率、ECE、Brier、Recall@K、source-invisible比例、拓扑偏移、匿名化误差案例 & 同时衡量准确性、稳定性、校准、候选排序与证据缺失风险 \\
+领域自适应 & 平台域判别器 + 梯度反转层；目标平台标签不进入训练 & 学习平台不变表示并降低分布偏移影响 \\
+伦理边界 & 仅使用公开可访问、合法合规、匿名化和事件级最小字段数据 & 避免把私域通信、个人身份或非公开关系纳入模型训练与结论 \\
+\end{longtable}
+
+表 7-10给出跨平台泛化验证协议和领域自适应设置，说明如何评估微博、微信群公开转述材料、短视频和海外公开平台之间的分布偏移。该表使跨平台实验具有明确的评价口径和伦理边界。
+
+泛化需要分层报告。跨平台关注表达风格、模态结构和传播机制，跨区域关注文化与语言差异，跨时间关注热点和治理规则变化，AIGC场景则关注合成内容与人机混合传播。四类偏移的成因不同，不宜用一个``跨域F1''概括。
+
+现有证据来自TSMMD内部划分、公开数据集结构对照与受控随机缺边点估计，不覆盖关键节点缺失、噪边、时间截断、真实跨平台断裂、跨区域长期外推或AIGC全类型。本文据此收缩鲁棒性结论，不把研究设计表述为实测结果。
+
+平台差异会落到五个可观察方面：文本风格、模态构成、传播机制、账号连续性和治理规则。短视频比图文帖多出音频、字幕与剪辑信息，海外公开平台可能包含翻译和频道式扩散，跨平台账号又难以稳定对齐。基于这些差异，外测除平台别F1外，还应报告证据缺失率、source-invisible比例、拓扑偏移、校准误差和误判类型。
+
+跨平台实验设置为源平台训练---目标平台测试、留一平台外推和少量无标签目标域自适应。前两者衡量直接迁移与平台依赖，后者考察域判别器{[}183{]}、特征归一化和校准能否缓解偏移。目标平台样本较少时，同时给出置信区间和匿名化错误案例。
+
+表 7-11 综合框架纠错来源统计表
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1105}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.2164}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1749}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1152}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1871}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 10\tabcolsep) * \real{0.1959}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{纠错关系}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{样本条件}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{证据形态}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{结论强度}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{占测试集比例}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{审计说明}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+结构证据纠正内容误判 & CTMC-Net 误判、TUI-CL 与融合结果正确。 & 匿名化案例 + 样本级预测日志 & 定量统计 + 典型案例 & 文稿不含样本级预测日志，故不报告该比例 & 保留事件匿名ID、模型输出和人工核查标签。 \\
+用户证据纠正内容误判 & CTMC-Net 误判、TMUFD 与融合结果正确。 & 匿名化案例 + 候选排序日志 & 定量统计 + 典型案例 & 文稿不含样本级预测日志，故不报告该比例 & 排除源头不可见样本的过度解释。 \\
+内容证据纠正结构误判 & TUI-CL 误判、CTMC-Net 与融合结果正确。 & 匿名化案例 + 概率校准日志 & 定量统计 + 典型案例 & 文稿不含样本级预测日志，故不报告该比例 & 说明结构异常不直接等同虚假。 \\
+三维证据共同纠正 & 单维模型置信不足或相互冲突，融合后正确。 & 三维概率、置信度变化和人工复核标签 & 定量统计 + 典型案例 & 文稿不含样本级预测日志，故不报告该比例 & 报告置信度变化、ECE 和 Brier。 \\
+\end{longtable}
+
+表 7-12 工程难题---机制认识---方法---证据---适用范围对应表
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1818}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2813}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2869}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2499}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{创新点}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{验证实验}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{关键结果/证据}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{结论指向}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+低资源藏汉图文中的局部语义与关系建模 & 难题：形态锚点易被切分稀释、图文冲突不一定表现为全局不相似；方法：藏语适配编码与跨模态胶囊路由。 & CTMC-Net F1点估计为88.6\%，较MFIR高2.1个百分点；w/o PLM、w/o Routing与w/o Reconstruction分别低4.8、2.5和1.3个百分点。 & 证据支持完整实现的方向性优势；不外推为藏汉混合与时间地点错配均已解决。 \\
+传播观测不确定性的显式建模 & 难题：公开级联存在缺边且缺失机制不一；方法：边丢弃、候选边推断与图对比预训练。 & 受控随机缺边50\%时F1=76.1\%，70\%时F1=70.2\%；10\%标注设置F1=78.5\%。 & 证据仅覆盖受控随机缺边与既定低标注设置，不覆盖关键节点或整段跨平台缺失。 \\
+可疑传播者辨识与可审计候选排序 & 难题：异常用户识别不能直接等同于源头结论；方法：多维用户表示、独立分类头与Top-K候选排序。 & 可疑传播者辨识F1点估计为84.5\%，Top-5点估计为80.3\%；本稿不报告没有排序日志支持的MRR或置信区间。 & 本机制致力于为审核人员提供线索优先级和辅助决策支持，适用于源头可见且候选规则固定的事件。 \\
+三维证据的校准与人工复核接口 & 难题：内容、结构和用户输出的单位与可观测性不同；方法：共同事件映射、可用性掩码、校准与门控融合。 & 三维融合F1记录为0.921；去内容、去结构、去用户的同队列运行值不在随稿材料中，表7-6明确标为未报告。 & 当前证据只支持融合点估计较高，不支持量化三维互补贡献或统计显著性。 \\
+\end{longtable}
+
+针对评审专家提出的泛化能力验证不足问题，本文将泛化验证明确拆分为跨平台、跨区域、跨时间和AIGC四类，而不是笼统宣称``具备跨域泛化能力''。其中，跨平台验证关注平台表达风格、可见传播机制和用户关系差异；跨区域验证关注文化语境和少数民族语言结构差异；跨时间验证关注热点主题、平台治理规则和数据分布漂移；AIGC验证关注生成式文本、合成图像、深伪视频和人机协同传播对三维证据的破坏。
+
+表 7-13 四类泛化验证的实验设计、指标与当前结论口径
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1330}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2989}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2824}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.2857}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{泛化类型}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{推荐实验设计}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{核心指标}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{当前结论口径}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+跨平台 & 源平台训练---目标平台测试；留一平台外推；少量无标签目标域自适应 & F1\_target、性能衰减率、ECE、source-invisible比例 & 本稿只报告协议与已完成的公开数据集结构对照，不作全平台稳定泛化结论 \\
+跨区域 & 西藏区域训练，其他少数民族或多语种区域测试 & Macro-F1、文化语境错误率、词元碎片率 & 本稿不作跨区域泛化结论 \\
+跨时间 & 按时间切片训练与未来时间片测试 & 时间衰减率、Brier Score、漂移告警次数 & 可用于说明模型漂移风险 \\
+AIGC内容 & 构建生成文本、合成图像、深伪视频和人机混合传播子集 & AIGC子集F1、错配召回率、校准误差 & 本稿不宣称已覆盖全部AIGC形态 \\
+\end{longtable}
+
+表7-13把跨平台、跨区域、跨时间与AIGC区分为不同分布偏移。当前结论限定在TSMMD统一协议、受控随机缺边和实际完成的公开数据集对照，研究设计不计入实测证据。
+
+\section{本章小结}\label{ux672cux7ae0ux5c0fux7ed3-6}
+
+本章定义三类证据进入共同评价的接口、校准方法和应用边界，并汇总可核验点估计。融合值0.921高于同表单维记录，但共同事件运行文件、去维度消融、校准指标和错误集合不在随稿材料中，因此本章不把该差值解释为已证实的互补纠错。第4---6章的单模型结果仍以各自主表为准。
+
+内容侧证据包括CTMC-Net总体点估计与组件消融。F1高于所列基线，但总体表不能单独证明藏汉切分保真、时间地点错配识别或胶囊路由的因果贡献。
+
+RQ1所对应的可检验链条是：藏文与藏汉混合字符串经规范化和tokenizer形成序列，词元与位置嵌入进入Transformer，微调后的上下文状态再被CTMC-Net用于图文关系建模。它说明模型如何计算，不等于内部机制已经被总体F1或注意力图证实。
+
+完整CTMC-Net高于w/o PLM，说明预训练文本表示模块整体与当前性能相关。没有同主干输入干预、藏汉分桶和多种子配对统计时，本文不把差值进一步归因于词元碎片率或注意力聚焦。
+
+结构侧的F1点估计在完整图、50\%和70\%受控随机缺边条件下分别为0.835、0.761和0.702。该组数字描述随机缺边下的退化，不覆盖噪边、时间截断、关键节点缺失或跨平台断裂。
+
+用户侧的可疑传播者辨识F1点估计为0.845，源头候选排序Top-1和Top-5点估计分别为0.528和0.803。这些结果说明用户特征可为人工复核提供排序线索；候选规模、源头可见性和并列规则仍决定指标的解释范围。
+
+三维融合F1点估计为0.921，高于同表单维记录。该比较不量化去内容、去结构或去用户的独立贡献，也不构成统计显著性结论。
+
+去维度消融、错误集合交叉率、融合独有纠正比例与校准变化均需要同一事件级运行记录。由于这些记录不在随稿材料中，本章明确不报告相应数值。
+
+三个模型承担不同功能：CTMC-Net形成语言与图文关系证据，TUI-CL形成传播结构证据，TMUFD形成用户行为与候选排序证据。决策级融合不会反向改变Transformer内部的藏语表示，因而RQ1仍由内容分支回答，RQ3---RQ5分别由结构、用户和融合实验回答。
+
+表 7-14 三维框架协同纠错机制示例（不计入实验统计）
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.0646}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1054}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.1440}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 6\tabcolsep) * \real{0.6859}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\textbf{维度}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{模型}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{判断}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+\textbf{原因分析}
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+内容 & CTMC-Net & 真实（错误） & 文本模仿新闻报道口吻，配图与描述场景不直接冲突，欺骗性强。 \\
+结构 & TUI-CL & 虚假（正确） & 传播图呈典型星形爆发模式，与真实新闻树状扩散存在差异。 \\
+用户 & TMUFD & 虚假（正确） & 源头用户历史发帖包含多条已证伪信息，账号注册时间短，粉丝比例异常。 \\
+综合 & 门控融合 & 虚假（正确） & 结构和用户维度的强信号纠正了内容维度的误判。 \\
+\end{longtable}
+
+表7-14用于说明内容、结构和用户证据可能出现分歧时的计算路径，是匿名化机制示例，不计入测试集统计。它不能替代错误集合交叉率或去维度消融，也不被用于证明系统性互补纠错。
+

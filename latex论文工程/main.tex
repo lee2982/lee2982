@@ -1,0 +1,95 @@
+% !TEX program = xelatex
+% 东南大学博士学位论文（LaTeX 初稿，由 Word 版自动转换生成）
+% 编译：xelatex main.tex （两遍以生成目录）
+\documentclass[a4paper,zihao=-4,UTF8,openany]{ctexbook}
+
+% ---------- 页面：上下 2cm，左右 2.5cm（符合东南大学规定） ----------
+\usepackage[top=2cm,bottom=2cm,left=2.5cm,right=2.5cm,headheight=1.5em]{geometry}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{longtable,booktabs,array,calc,multirow}
+\usepackage{soul}          % \ul 下划线
+\usepackage{url}
+\usepackage[colorlinks=false,pdfborder={0 0 0}]{hyperref}
+\usepackage{fancyhdr}
+
+% ---------- 字体与标题（近似校标：章三号黑体居中，节四号宋体粗，小节小四黑体） ----------
+\ctexset{
+  chapter = {name={第,章}, number=\chinese{chapter},
+             format=\centering\heiti\zihao{3}, beforeskip=10pt, afterskip=18pt},
+  section = {format=\raggedright\songti\bfseries\zihao{4}},
+  subsection = {format=\raggedright\heiti\zihao{-4}},
+}
+
+% ---------- 页眉页脚：偶数页校名论文名，奇数页章标题；页脚居中页码 ----------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[CE]{\zihao{-5}\songti 东南大学博士毕业论文}
+\fancyhead[CO]{\zihao{-5}\songti \leftmark}
+\fancyfoot[C]{\zihao{-5}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\chaptermark}[1]{\markboth{第\chinese{chapter}章\ #1}{}}
+
+% ---------- 公式、图表按章编号；公式编号右端对齐（amsmath 默认行末右侧） ----------
+\numberwithin{equation}{chapter}
+\numberwithin{figure}{chapter}
+\numberwithin{table}{chapter}
+
+% ---------- 行距 1.5 倍、首行缩进 2 字符 ----------
+\linespread{1.5}
+\setlength{\parindent}{2em}
+
+% ---------- 上标引用宏（GB/T 7714 顺序编码制，上标方括号） ----------
+\newcommand{\upcite}[1]{\textsuperscript{\cite{#1}}}
+
+% ---------- pandoc 兼容宏 ----------
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\providecommand{\real}[1]{#1}
+\makeatletter
+\providecommand{\pandocbounded}[1]{#1}
+\makeatother
+
+% 图片不超过版心宽度
+\usepackage[export]{adjustbox}
+
+% ---------- 藏文支持：Unicode 藏文区块自动切换字体 ----------
+\newfontfamily\tibfont{Tibetan Machine Uni}[Script=Tibetan,Scale=0.9]
+% 藏文片段已在正文中用 {\tibfont ...} 显式标注
+
+\title{面向西藏区域舆情的社交网络虚假信息检测与溯源技术研究}
+\author{李\ 鹏}
+
+\begin{document}
+
+% ================= 封面（简化占位，正式封面以研究生院模板为准） =================
+\begin{titlepage}
+  \centering
+  {\zihao{4} 学校代码：10286 \hfill 学号：198992}\par\vspace{4em}
+  {\zihao{-2}\songti 东南大学博士毕业论文}\par\vspace{3em}
+  {\zihao{2}\heiti 面向西藏区域舆情的社交网络虚假信息\\[0.4em]检测与溯源技术研究}\par\vspace{4em}
+  {\zihao{3}\songti 研究生姓名：李\ 鹏}\par\vspace{1em}
+  {\zihao{3}\songti 导师姓名：\underline{\qquad\qquad\qquad}}\par\vspace{1em}
+  {\zihao{4}\songti 申请学位类别：工程博士 \qquad 专业名称：电子与信息}\par
+  \vfill
+  {\zihao{4}\songti 东南大学\quad\the\year 年}\par\vspace{2em}
+\end{titlepage}
+
+% ================= 前置部分：罗马页码 =================
+\frontmatter
+\pagenumbering{Roman}
+\input{chapters/frontmatter}   % 声明、摘要、Abstract（自动转换，需人工顺稿）
+\tableofcontents
+
+% ================= 正文：阿拉伯页码 =================
+\mainmatter
+\input{chapters/ch01}
+\input{chapters/ch02}
+\input{chapters/ch03}
+\input{chapters/ch04}
+\input{chapters/ch05}
+\input{chapters/ch06}
+\input{chapters/ch07}
+\input{chapters/ch08}   % 含 结论与展望、致谢、参考文献、作者简介
+
+\end{document}
