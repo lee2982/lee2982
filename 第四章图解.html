@@ -1,0 +1,653 @@
+<title>第四章图解：CTMC-Net 的思路</title>
+
+<style>
+  :root {
+    --bg: #EAEBE6;
+    --surface: #F6F7F3;
+    --surface-2: #E1E3DC;
+    --ink: #191C18;
+    --ink-2: #5A6058;
+    --ink-3: #868C83;
+    --rule: #C8CCC2;
+    --rule-strong: #A8AEA1;
+    --accent: #1E5566;
+    --accent-soft: #D2DFE3;
+    --support: #35704F;
+    --support-soft: #CBDDD1;
+    --conflict: #A85428;
+    --conflict-soft: #EBD5C6;
+
+    --serif: "Songti SC", "SimSun", "Source Han Serif SC", "Noto Serif CJK SC", "Times New Roman", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", system-ui, sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+    --measure: 34rem;
+    --pad: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121410;
+      --surface: #1A1D18;
+      --surface-2: #23271F;
+      --ink: #E7E9E2;
+      --ink-2: #9CA396;
+      --ink-3: #767D71;
+      --rule: #343A31;
+      --rule-strong: #4A5145;
+      --accent: #74B6C6;
+      --accent-soft: #22383E;
+      --support: #6FBE90;
+      --support-soft: #1E3328;
+      --conflict: #DA8A57;
+      --conflict-soft: #3A2419;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #121410;
+    --surface: #1A1D18;
+    --surface-2: #23271F;
+    --ink: #E7E9E2;
+    --ink-2: #9CA396;
+    --ink-3: #767D71;
+    --rule: #343A31;
+    --rule-strong: #4A5145;
+    --accent: #74B6C6;
+    --accent-soft: #22383E;
+    --support: #6FBE90;
+    --support-soft: #1E3328;
+    --conflict: #DA8A57;
+    --conflict-soft: #3A2419;
+  }
+
+  :root[data-theme="light"] {
+    --bg: #EAEBE6;
+    --surface: #F6F7F3;
+    --surface-2: #E1E3DC;
+    --ink: #191C18;
+    --ink-2: #5A6058;
+    --ink-3: #868C83;
+    --rule: #C8CCC2;
+    --rule-strong: #A8AEA1;
+    --accent: #1E5566;
+    --accent-soft: #D2DFE3;
+    --support: #35704F;
+    --support-soft: #CBDDD1;
+    --conflict: #A85428;
+    --conflict-soft: #EBD5C6;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .sheet {
+    max-width: 62rem;
+    margin: 0 auto;
+    padding: var(--pad);
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+  }
+
+  /* ---- typography ---- */
+  h1, h2, h3 { font-family: var(--serif); font-weight: 700; text-wrap: balance; line-height: 1.35; }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  p { max-width: var(--measure); }
+  .wide p { max-width: 46rem; }
+
+  strong { font-weight: 600; color: var(--ink); }
+  .tnum { font-variant-numeric: tabular-nums; }
+
+  /* ---- masthead ---- */
+  .masthead {
+    display: grid;
+    gap: 1.25rem;
+    padding-bottom: clamp(1.5rem, 4vw, 2.5rem);
+    border-bottom: 2px solid var(--ink);
+  }
+  .masthead h1 {
+    font-size: clamp(1.9rem, 5.2vw, 3rem);
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .masthead .sub { color: var(--ink-2); font-size: 0.9375rem; max-width: 40rem; }
+
+  .thesis {
+    border-left: 3px solid var(--accent);
+    padding: 0.75rem 0 0.75rem 1.25rem;
+    font-family: var(--serif);
+    font-size: clamp(1.0625rem, 2.4vw, 1.3125rem);
+    line-height: 1.7;
+    max-width: 44rem;
+  }
+  .thesis span { color: var(--accent); font-weight: 700; }
+
+  /* ---- sections ---- */
+  section { display: grid; gap: 1.25rem; }
+  section > h2 {
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    margin: 0;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--rule-strong);
+  }
+  .sec-head { display: grid; gap: 0.35rem; }
+
+  /* ---- attention vs capsule ---- */
+  .compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+  }
+  .pane { background: var(--surface); padding: 1.5rem; display: grid; gap: 1rem; align-content: start; }
+  .pane h3 { font-size: 1.0625rem; margin: 0; }
+  .pane p { font-size: 0.875rem; color: var(--ink-2); max-width: none; line-height: 1.7; }
+
+  .unitgrid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; max-width: 15rem; }
+  .u { aspect-ratio: 1; background: var(--support-soft); border: 1px solid var(--support); }
+  .u.bad { background: var(--conflict-soft); border-color: var(--conflict); }
+
+  .flowmark {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .flowmark::before { content: ""; width: 1.5rem; height: 1px; background: var(--rule-strong); }
+
+  .outcome { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .blob { width: 3.25rem; height: 3.25rem; border: 1px solid var(--support); background: var(--support-soft); }
+  .blob.split { border-color: var(--conflict); background: var(--conflict-soft); width: 1.5rem; }
+  .verdict { font-size: 0.8125rem; font-weight: 600; }
+  .verdict.lost { color: var(--conflict); }
+  .verdict.kept { color: var(--support); }
+
+  /* ---- numbered chain ---- */
+  .chain { display: grid; gap: 0; border-top: 1px solid var(--rule); }
+  .step {
+    display: grid;
+    grid-template-columns: 3.25rem 1fr;
+    gap: 1rem;
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--rule);
+    align-items: start;
+  }
+  .step .n {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    padding-top: 0.35rem;
+    letter-spacing: 0.05em;
+  }
+  .step h3 { font-size: 1rem; margin: 0 0 0.3rem; }
+  .step p { font-size: 0.9375rem; color: var(--ink-2); margin: 0; max-width: 44rem; }
+
+  /* ---- convergence diagram ---- */
+  .converge {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    display: grid;
+    gap: 0.5rem;
+    overflow-x: auto;
+  }
+  .tier { display: grid; gap: 0.5rem; justify-items: center; }
+  .tier-label {
+    font-family: var(--mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    color: var(--ink-3);
+    text-align: center;
+  }
+  .tier-label b { color: var(--ink); font-weight: 600; }
+  .dots { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; max-width: 40rem; }
+  .dot { width: 9px; height: 9px; background: var(--accent-soft); border: 1px solid var(--accent); }
+  .dot.txt { background: var(--accent-soft); }
+  .dot.img { background: transparent; }
+  .dot.big { width: 14px; height: 14px; }
+  .dot.final { width: 30px; height: 30px; background: var(--accent); border-color: var(--accent); }
+  .taper { display: flex; justify-content: center; color: var(--ink-3); font-family: var(--mono); font-size: 0.6875rem; padding: 0.4rem 0; }
+  .taper span { border-top: 1px solid var(--rule-strong); padding-top: 0.4rem; }
+
+  .legend-inline { display: flex; gap: 1.25rem; flex-wrap: wrap; font-size: 0.75rem; color: var(--ink-2); font-family: var(--mono); justify-content: center; }
+  .legend-inline i { display: inline-block; width: 9px; height: 9px; border: 1px solid var(--accent); margin-right: 0.35rem; vertical-align: baseline; }
+  .legend-inline i.solid { background: var(--accent-soft); }
+
+  /* ---- routing loop ---- */
+  .loop { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .lstep { background: var(--surface); padding: 1rem 1.1rem; display: grid; gap: 0.4rem; align-content: start; }
+  .lstep .eq { font-family: var(--mono); font-size: 0.6875rem; color: var(--accent); letter-spacing: 0.06em; }
+  .lstep b { font-size: 0.9375rem; }
+  .lstep span { font-size: 0.8125rem; color: var(--ink-2); line-height: 1.65; }
+
+  .loopnote {
+    font-size: 0.8125rem;
+    color: var(--ink-2);
+    font-family: var(--mono);
+    padding: 0.75rem 1rem;
+    background: var(--surface-2);
+    border: 1px dashed var(--rule-strong);
+  }
+
+  /* ---- worked example ---- */
+  .trace { display: grid; gap: 0; border: 1px solid var(--rule); background: var(--surface); }
+  .trace-row { display: grid; grid-template-columns: 9rem 1fr; gap: 1rem; padding: 0.9rem 1.1rem; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .trace-row:last-child { border-bottom: 0; }
+  .trace-row .k { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-3); letter-spacing: 0.04em; }
+  .trace-row .v { font-size: 0.9375rem; }
+  .trace-row.hit { background: var(--conflict-soft); }
+  .trace-row.hit .k { color: var(--conflict); }
+
+  /* ---- data ---- */
+  .tablewrap { overflow-x: auto; border: 1px solid var(--rule); }
+  table { border-collapse: collapse; width: 100%; font-size: 0.875rem; background: var(--surface); }
+  caption { text-align: left; font-size: 0.8125rem; color: var(--ink-2); padding: 0 0 0.6rem; }
+  th, td { padding: 0.65rem 0.9rem; text-align: right; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { font-size: 0.6875rem; font-family: var(--mono); letter-spacing: 0.06em; color: var(--ink-3); text-transform: uppercase; font-weight: 500; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tr.ours td { font-weight: 600; background: var(--accent-soft); }
+  td.num { font-variant-numeric: tabular-nums; }
+
+  /* ---- ablation bars ---- */
+  .chart { display: grid; gap: 0.9rem; background: var(--surface); border: 1px solid var(--rule); padding: clamp(1.1rem, 3vw, 1.75rem); }
+  .chart-title { font-size: 0.9375rem; font-weight: 600; }
+  .chart-sub { font-size: 0.8125rem; color: var(--ink-2); }
+  .bars { display: grid; gap: 0.7rem; }
+  .bar-row { display: grid; grid-template-columns: minmax(7rem, 10rem) 1fr auto; gap: 0.9rem; align-items: center; }
+  .bar-row .lab { font-size: 0.8125rem; font-family: var(--mono); color: var(--ink-2); }
+  .track { position: relative; height: 1.4rem; border-left: 2px solid var(--rule-strong); }
+  .fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; transition: opacity 0.15s ease; }
+  .bar-row:hover .fill { opacity: 0.82; }
+  .barval { font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ink-2); white-space: nowrap; }
+  .baseline { display: grid; grid-template-columns: minmax(7rem, 10rem) 1fr; gap: 0.9rem; align-items: center; padding-top: 0.2rem; border-top: 1px solid var(--rule); margin-top: 0.2rem; }
+  .baseline .lab { font-size: 0.8125rem; font-family: var(--mono); color: var(--ink); font-weight: 600; }
+  .baseline .val { font-size: 0.8125rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+  /* ---- restraint list ---- */
+  .restraint { display: grid; gap: 0; border-top: 2px solid var(--ink); }
+  .r-item { display: grid; grid-template-columns: minmax(0, 13rem) 1fr; gap: 1.25rem; padding: 1.1rem 0; border-bottom: 1px solid var(--rule); }
+  .r-item .what { font-weight: 600; font-size: 0.9375rem; }
+  .r-item .why { font-size: 0.9375rem; color: var(--ink-2); max-width: 42rem; }
+  .r-item .why code { font-family: var(--mono); font-size: 0.8125rem; background: var(--surface-2); padding: 0.1em 0.4em; }
+
+  /* ---- issues ---- */
+  .issues { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .issue { background: var(--surface); padding: 1.1rem 1.25rem; display: grid; gap: 0.35rem; }
+  .issue .tag { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--conflict); }
+  .issue b { font-size: 0.9375rem; }
+  .issue p { font-size: 0.875rem; color: var(--ink-2); margin: 0; max-width: none; }
+
+  footer { border-top: 1px solid var(--rule); padding-top: 1.5rem; font-size: 0.8125rem; color: var(--ink-3); }
+  footer p { max-width: 42rem; }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
+
+  @media (max-width: 34rem) {
+    .step { grid-template-columns: 2.25rem 1fr; gap: 0.75rem; }
+    .trace-row { grid-template-columns: 1fr; gap: 0.25rem; }
+    .r-item { grid-template-columns: 1fr; gap: 0.35rem; }
+    .bar-row, .baseline { grid-template-columns: 1fr; gap: 0.3rem; }
+  }
+</style>
+
+<div class="sheet">
+
+  <header class="masthead">
+    <div class="eyebrow">第四章 · 图解 · CTMC-Net</div>
+    <h1>藏语形态保真与跨模态胶囊路由的虚假信息检测模型</h1>
+    <p class="sub">这一页把整章的推理链拆开摆平，重点不是模块清单，而是作者为什么这样想、以及他自己承认哪些还没证明。</p>
+    <p class="thesis">图文造假往往藏在<span>局部</span>——某个人名对不上某座寺庙——而注意力做的是加权平均，会把这种局部冲突稀释掉。所以改用胶囊路由，把"哪块证据支撑哪个结论"原样保留下来。</p>
+  </header>
+
+  <section class="wide">
+    <div class="sec-head">
+      <div class="eyebrow">核心赌注</div>
+      <h2>同样一条帖子，两种融合方式的结局</h2>
+    </div>
+    <p>假设一条帖子里绝大部分图文都对得上，只有一处文化符号被挪用了。下面是两种做法各自会发生什么——这就是全章动机的全部内容。</p>
+    <div class="compare">
+      <div class="pane">
+        <h3>注意力：算的是"整体像不像"</h3>
+        <div class="unitgrid" id="grid-a" aria-hidden="true"></div>
+        <div class="flowmark">相似度加权平均</div>
+        <div class="outcome">
+          <div class="blob" aria-hidden="true"></div>
+          <div class="verdict lost">那一处冲突被平均掉了</div>
+        </div>
+        <p>九成证据都支持，全局相似度依然很高。偏偏误导就来自被稀释掉的那一处。而且注意力图只能告诉你"模型看了哪里"，说不出"为什么看这里就能定真假"。</p>
+      </div>
+      <div class="pane">
+        <h3>胶囊路由：保留"谁支撑谁"</h3>
+        <div class="unitgrid" id="grid-b" aria-hidden="true"></div>
+        <div class="flowmark">迭代一致性投票</div>
+        <div class="outcome">
+          <div class="blob" aria-hidden="true"></div>
+          <div class="blob split" aria-hidden="true"></div>
+          <div class="verdict kept">冲突单独成一路，留了下来</div>
+        </div>
+        <p>每个文本实体、每个图像区域各是一个向量单元。对得上的互相印证、聚到一起；对不上的要么权重分散，要么聚成另一路。<strong>"不一致"本身变成了可读的结构化证据。</strong></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <div class="sec-head">
+      <div class="eyebrow">推理链 · 五步</div>
+      <h2>整章是怎么一步步推下来的</h2>
+    </div>
+    <div class="chain">
+      <div class="step">
+        <div class="n">01</div>
+        <div>
+          <h3>把问题重新定义</h3>
+          <p>关键不是"有没有配图"，而是图和文一起构成了什么证据。西藏舆情里，寺庙、宗教人物这类图天然带可信感，特别容易被挪到不相干的事件上。叠加藏语的低资源困境——不只是语料少，还有词元边界和领域语义。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">02</div>
+        <div>
+          <h3>对注意力提出两点质疑</h3>
+          <p>其一，加权平均会稀释局部冲突；其二，注意力权重不等于可复核的解释。胶囊路由是对这两点的回应——但作者立刻声明：它<strong>也不是天然的因果解释</strong>，只是提供了更细的实体—区域系数，仍需与错配子集和失败案例交叉核对。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">03</div>
+        <div>
+          <h3>搭出"编码—融合—决策"</h3>
+          <p>CINO-large 编码藏语（保留 tsheg 与藏汉边界，取每个词元而非单个特殊符号），ResNet 把图切成 49 块区域证据，双双压成胶囊后走两级路由。创新全部集中在中间的融合段。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">04</div>
+        <div>
+          <h3>把"叙事不一致"变成可算的数</h3>
+          <p>在路由系数之上定义<strong>实体级支持度</strong>（有没有稳定的视觉证据撑腰）和<strong>路由分散熵</strong>（证据是不是来回摇摆），合成样本级错配分数 D(x)。它只用于解释与分桶，不参与前向计算。</p>
+        </div>
+      </div>
+      <div class="step">
+        <div class="n">05</div>
+        <div>
+          <h3>跑实验，然后把结论的边界圈出来</h3>
+          <p>F1 到了 88.6%，三项消融方向一致。但作者随即用整章篇幅说明：这些数字目前能支撑什么、不能支撑什么。这是全章最有性格的部分。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <div class="sec-head">
+      <div class="eyebrow">模型结构</div>
+      <h2>一条帖子在模型里的收敛过程</h2>
+    </div>
+    <p>数字全部取自表 4-4。整个模型的形状就是一次三级收敛：<strong>128 个局部证据 → 32 个跨模态概念 → 2 个决策</strong>。</p>
+    <div class="converge">
+      <div class="tier">
+        <div class="tier-label"><b>128</b> 个初级胶囊 · 各 16 维</div>
+        <div class="dots" id="tier-1" aria-hidden="true"></div>
+        <div class="legend-inline">
+          <span><i class="solid"></i>文本 64（CINO-large → 一维卷积）</span>
+          <span><i></i>图像 64（ResNet 7×7=49 区域 → 二维卷积）</span>
+        </div>
+      </div>
+      <div class="taper"><span>第一级路由 · 迭代 3 次 · 局部证据开会协商</span></div>
+      <div class="tier">
+        <div class="tier-label"><b>32</b> 个跨模态概念胶囊 · 各 24 维</div>
+        <div class="dots" id="tier-2" aria-hidden="true"></div>
+      </div>
+      <div class="taper"><span>第二级路由 · 公式完全复用 · 高层胶囊数固定为 2</span></div>
+      <div class="tier">
+        <div class="tier-label"><b>2</b> 个决策胶囊 · 各 16 维 · 比模长定真假</div>
+        <div class="dots" id="tier-3" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p>训练时还有一路：正确类的决策胶囊要送进解码器<strong>重建原始图像特征</strong>（权重 β=0.0005）。用意是逼模型别走分类捷径——你得保留足够信息还原内容，不能光记住某个和标签相关的表面特征。</p>
+  </section>
+
+  <section class="wide">
+    <div class="sec-head">
+      <div class="eyebrow">心脏部件 · 式 4-7 至 4-11</div>
+      <h2>动态路由：一场一致性投票</h2>
+    </div>
+    <p>这五步循环 3 次，就是一次动态路由。第二级路由把它们原样再跑一遍，所以<strong>整章其实只有这一套融合公式</strong>。</p>
+    <div class="loop">
+      <div class="lstep">
+        <div class="eq">式 4-7</div>
+        <b>预测</b>
+        <span>底层胶囊通过可学习的变换矩阵，预测高层胶囊"应该长什么样"。</span>
+      </div>
+      <div class="lstep">
+        <div class="eq">式 4-8</div>
+        <b>分配</b>
+        <span>把路由先验归一化成耦合系数：这条证据分给哪个概念、分多少。首轮全部相等。</span>
+      </div>
+      <div class="lstep">
+        <div class="eq">式 4-9</div>
+        <b>收集</b>
+        <span>高层胶囊把所有底层的加权预测汇总起来。</span>
+      </div>
+      <div class="lstep">
+        <div class="eq">式 4-10</div>
+        <b>压缩</b>
+        <span>Squash：长度压进 [0,1) 当存在概率，方向不变继续携带属性。</span>
+      </div>
+      <div class="lstep">
+        <div class="eq">式 4-11</div>
+        <b>校准</b>
+        <span>预测和输出方向对得上就加权，对不上就减权——下一轮重新分配。</span>
+      </div>
+    </div>
+    <div class="loopnote">持续强化一致证据、抑制不一致证据。作者还专门推了 Squash 的单调性：弱证据被二次压缩趋近 0，强证据饱和趋近 1 但不溢出，方向全程不变——这是在证明"用模长当置信度"在数值上良定义，从而给式 4-12 的间隔损失提供合法性。</div>
+  </section>
+
+  <section class="wide">
+    <div class="sec-head">
+      <div class="eyebrow">走一遍</div>
+      <h2>"寺庙照片被挪用"是怎么暴露的</h2>
+    </div>
+    <p>一段藏汉混合文字说某地发生了某起事件，配了一张寺庙照片——而这张照片其实来自另一个事件。</p>
+    <div class="trace">
+      <div class="trace-row">
+        <div class="k">文本侧</div>
+        <div class="v">"某地""某事件"等实体各自成为胶囊，去寻找能支撑自己的图像区域。</div>
+      </div>
+      <div class="trace-row">
+        <div class="k">图像侧</div>
+        <div class="v">寺庙照片被切成 49 块区域证据，每块都参与投票。</div>
+      </div>
+      <div class="trace-row hit">
+        <div class="k">信号一</div>
+        <div class="v">这些文本实体<strong>找不到方向一致的视觉预测</strong> → 实体级支持度偏低。</div>
+      </div>
+      <div class="trace-row hit">
+        <div class="k">信号二</div>
+        <div class="v">耦合系数在多个概念胶囊之间摇摆，投不出稳定结果 → <strong>路由分散熵偏高</strong>。</div>
+      </div>
+      <div class="trace-row hit">
+        <div class="k">合成</div>
+        <div class="v">两者归一化后合成的 <strong>D(x) 偏高</strong>，落进"错配"那一桶，可供人工复核。</div>
+      </div>
+      <div class="trace-row">
+        <div class="k">换成注意力</div>
+        <div class="v">图里确实有寺庙、文字确实提到藏地场景，整体相似度依然很高——矛盾被平均掉，什么也不会亮起来。</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wide">
+    <div class="sec-head">
+      <div class="eyebrow">实验记录</div>
+      <h2>数字，以及数字之外</h2>
+    </div>
+    <p>数据集 TSMMD：采集 8350 条，筛出 5832 条高置信样本（假 36.3% / 真 63.7%），70/15/15 划分。划分方式值得注意——<strong>事件级分层</strong>，同一事件不能同时出现在训练集和测试集，防止模型靠"认出这是哪个事件"变相偷看答案。</p>
+
+    <div class="tablewrap">
+      <table>
+        <caption>表 4-5 · TSMMD 上的总体点估计（F1 为虚假类 F1，单位 %）</caption>
+        <thead>
+          <tr><th scope="col">模型</th><th scope="col">准确率</th><th scope="col">精确率</th><th scope="col">召回率</th><th scope="col">F1</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Text-CNN</td><td class="num">78.3</td><td class="num">75.1</td><td class="num">76.8</td><td class="num">75.9</td></tr>
+          <tr><td>Text-BERT</td><td class="num">84.5</td><td class="num">82.3</td><td class="num">83.5</td><td class="num">82.9</td></tr>
+          <tr><td>EANN</td><td class="num">82.1</td><td class="num">80.5</td><td class="num">81.1</td><td class="num">80.8</td></tr>
+          <tr><td>MCAN</td><td class="num">86.2</td><td class="num">84.9</td><td class="num">85.3</td><td class="num">85.1</td></tr>
+          <tr><td>MFIR</td><td class="num">87.5</td><td class="num">86.1</td><td class="num">86.9</td><td class="num">86.5</td></tr>
+          <tr class="ours"><td>CTMC-Net（本文）</td><td class="num">89.8</td><td class="num">88.2</td><td class="num">89.1</td><td class="num">88.6</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart">
+      <div class="chart-title">消融实验：拿掉一个组件，F1 掉多少</div>
+      <div class="chart-sub">纵轴为相对完整模型的下降幅度（个百分点），零点即完整模型。括号内为该变体的绝对 F1。</div>
+      <div class="bars">
+        <div class="bar-row" title="w/o PLM：F1 83.8%，下降 4.8 个百分点">
+          <div class="lab">w/o PLM</div>
+          <div class="track"><div class="fill" style="width:100%"></div></div>
+          <div class="barval">−4.8（83.8）</div>
+        </div>
+        <div class="bar-row" title="w/o Routing：F1 86.1%，下降 2.5 个百分点">
+          <div class="lab">w/o Routing</div>
+          <div class="track"><div class="fill" style="width:52.1%"></div></div>
+          <div class="barval">−2.5（86.1）</div>
+        </div>
+        <div class="bar-row" title="w/o Reconstruction：F1 87.3%，下降 1.3 个百分点">
+          <div class="lab">w/o Recon.</div>
+          <div class="track"><div class="fill" style="width:27.1%"></div></div>
+          <div class="barval">−1.3（87.3）</div>
+        </div>
+      </div>
+      <div class="baseline">
+        <div class="lab">完整模型</div>
+        <div class="val">F1 88.6% — 基准线</div>
+      </div>
+    </div>
+    <p>三个组件方向一致，都是正贡献。但作者对这组数字的解读极其克制，见下一节。</p>
+  </section>
+
+  <section class="wide">
+    <div class="sec-head">
+      <div class="eyebrow">这一章的性格</div>
+      <h2>它自己给自己拆台</h2>
+    </div>
+    <p>只看结论会觉得平平无奇。这一章真正的特色在于大面积的自我设限——理解了这部分，才算读懂作者的意图。开篇那句"不能由总体 F1 一次性证明"就是全章的方法论纲领。</p>
+    <div class="restraint">
+      <div class="r-item">
+        <div class="what">做了整数可行性核查，然后删掉了自己的图</div>
+        <div class="why">测试集 875 条（假 317 / 真 558）。枚举所有 TP/FP/TN/FN 组合后发现，<strong>不存在任何整数混淆矩阵</strong>能同时四舍五入出 89.8 / 88.2 / 89.1 / 88.6——P、R、F1 三者自洽，但准确率与既定类别构成对不上。于是作者撤掉了由汇总指标倒推的混淆矩阵图，并规定脚本在无样本级预测时必须停止出图。</div>
+      </div>
+      <div class="r-item">
+        <div class="what">全章只说"点估计"</div>
+        <div class="why">只跑了一次、没有逐种子日志和样本级配对预测，所以整章不用误差条、不用置信区间、不用 p 值、不用显著性星号。领先 MFIR 的 2.1 个百分点被称作"提供了继续检验的线索"，并明确注明"幅度不大"。</div>
+      </div>
+      <div class="r-item">
+        <div class="what">把 Adapter 从创新点里删了</div>
+        <div class="why">实现文件、结构配置、真实消融日志三样凑不齐，表 4-7 里也没有 <code>w/o Adapter</code> 这一行。原话是——只有这些同时存在时，Adapter 才能进入方法与创新论证。</div>
+      </div>
+      <div class="r-item">
+        <div class="what">最大的那个消融数字反而不敢用</div>
+        <div class="why"><code>w/o PLM</code> 掉了 4.8 个点，但这个变体<strong>同时改变了四件事</strong>：词元嵌入、预训练知识、上下文编码、参数规模。所以只能说"预训练文本表示模块整体参与了性能"，不能说它证明了藏语形态保真。</div>
+      </div>
+      <div class="r-item">
+        <div class="what">不吹效率，不吹基线</div>
+        <div class="why">没做同硬件的参数量、FLOPs、时延、显存实测，就不宣称比 Transformer 高效。没有可执行实现和运行日志的模型（UNITER、Tibetan-BART、Florence 等）一律不进定量表。图 4-8 明确标注散点为模拟数据。</div>
+      </div>
+    </div>
+    <p>所以第四章的真实定位是：<strong>提出机制 + 给出初步点估计 + 明确圈出证据边界</strong>。真正的机制验证——按 D(x) 分桶的错配子集、藏汉分桶、路由替代实验、失败案例——作者全部推给了第 7 章。读的时候若觉得"怎么老在说以后要验证"，原因就在这里。</p>
+  </section>
+
+  <section class="wide">
+    <div class="sec-head">
+      <div class="eyebrow">送审前建议修订</div>
+      <h2>通读时发现的编号与一致性问题</h2>
+    </div>
+    <div class="issues">
+      <div class="issue">
+        <div class="tag">较严重 · 悬空引用</div>
+        <b>表 4-6 不存在</b>
+        <p>4.1.2 节写"设置见表 4-6 和第 7.2 节"，但全章没有这张表，表号从 4-5 直接跳到 4-7。而路由替代实验恰恰是支撑全章核心动机的关键证据，这个悬空引用很容易被评审追问。建议补表，或把引用改为只指向第 7.2 节。</p>
+      </div>
+      <div class="issue">
+        <div class="tag">前后不一致</div>
+        <b>优化器写法有三处，两个名字</b>
+        <p>表 4-4 写 Adam，算法 4-2 第 8 步写 AdamW，4.4.4 节又写回 Adam。两者的权重衰减实现方式不同，需统一。</p>
+      </div>
+      <div class="issue">
+        <div class="tag">笔误</div>
+        <b>表 4-1 把概念胶囊数写成了 2</b>
+        <p>该表把"概念胶囊数与决策胶囊数"合并成一行，注释为"固定为 2"。但按表 4-4，概念胶囊数是 32，只有决策胶囊数才是 2。这两行应当拆开。</p>
+      </div>
+      <div class="issue">
+        <div class="tag">排版</div>
+        <b>图 4-7、图 4-9 没有图题</b>
+        <p>这是 4.5.3 撤图决定的结果，逻辑上说得通，但正文仍留有"图 4-7 至图 4-9"的表述。建议注明这几个编号为保留占位、待样本级预测日志齐备后补出，避免读者误以为漏排。</p>
+      </div>
+      <div class="issue">
+        <div class="tag">排版</div>
+        <b>4.5.2 的标题层级不对</b>
+        <p>"4.5.2 消融实验"用的是正文样式，而同级的 4.5.1、4.5.3 用的是标题样式，会导致自动生成的目录漏掉这一节。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>本页依据《第四章 藏语形态保真与跨模态胶囊路由的虚假信息内容检测模型》全文整理。表格与消融数值取自原文表 4-3 至表 4-7；所有指标按原文口径均为单次点估计，不代表跨随机初始化的稳定性。</p>
+  </footer>
+
+</div>
+
+<script>
+  (function () {
+    // 核心赌注：12×4 的证据网格，其中一格是被挪用的文化符号
+    var CONFLICT_AT = 27;
+    ["grid-a", "grid-b"].forEach(function (id) {
+      var host = document.getElementById(id);
+      if (!host) return;
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < 48; i++) {
+        var cell = document.createElement("div");
+        cell.className = i === CONFLICT_AT ? "u bad" : "u";
+        frag.appendChild(cell);
+      }
+      host.appendChild(frag);
+    });
+
+    // 收敛图：128 → 32 → 2
+    function fill(id, count, cls) {
+      var host = document.getElementById(id);
+      if (!host) return;
+      var frag = document.createDocumentFragment();
+      for (var i = 0; i < count; i++) {
+        var d = document.createElement("div");
+        d.className = "dot " + (typeof cls === "function" ? cls(i) : cls);
+        frag.appendChild(d);
+      }
+      host.appendChild(frag);
+    }
+    fill("tier-1", 128, function (i) { return i < 64 ? "txt" : "img"; });
+    fill("tier-2", 32, "big");
+    fill("tier-3", 2, "final");
+  })();
+</script>
